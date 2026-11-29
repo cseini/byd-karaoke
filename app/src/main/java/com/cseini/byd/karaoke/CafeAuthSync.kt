@@ -23,6 +23,9 @@ object CafeAuthSync {
 
     fun pendingCode(ctx: Context): String = p(ctx).getString("code", "") ?: ""
 
+    /** 결과를 아직 못 받은 코드가 있는지 — 코드가 만료됐어도 서버는 이미 확인했을 수 있어 결과는 계속 물어야 한다. */
+    fun hasUnresolved(ctx: Context): Boolean = !p(ctx).getString("th", "").isNullOrEmpty()
+
     /** 인증 완료 여부를 앱이 직접 안다 — 전엔 th 발급만 하고 확정 여부를 웹페이지에만 맡겨서
      *  앱 스스로는 "이 기기가 인증됐는지"를 전혀 몰랐다(검증해서 막는 기능을 쓸 수 없는 근본 결함).
      *  이제 result를 직접 폴링해 로컬에 남긴다. */
@@ -36,16 +39,20 @@ object CafeAuthSync {
             val resp = req("GET", "/cafe-auth/result?th=$th", null) ?: return null
             val j = JSONObject(resp)
             val status = j.optString("status", "")
-            when (status) {
-                "confirmed" -> {
+            // 묻는 사이에 새 코드를 받았으면 이 답은 옛 코드의 것이라 버린다.
+            if (p(ctx).getString("th", "") != th) return null
+            val over = p(ctx).getLong("expires", 0) <= System.currentTimeMillis()
+            when {
+                status == "confirmed" -> {
                     val e = p(ctx).edit()
                         .putBoolean("verified", true).putLong("verified_at", System.currentTimeMillis())
                         .remove("code").remove("th").remove("expires")
+                        .remove("gate_last").remove("gate_pause_title").remove("gate_pause_body")
                     val pend = p(ctx).getString("tok_pending", "") ?: ""
                     if (pend.isNotEmpty()) e.putString("tok", pend).remove("tok_pending")
                     e.apply()
                 }
-                "expired" -> p(ctx).edit().remove("code").remove("th").remove("expires").remove("tok_pending").apply()
+                status == "expired" || (over && (status == "not_found" || status == "rejected")) -> p(ctx).edit().remove("code").remove("th").remove("expires").remove("tok_pending").apply()
             }
             status.ifEmpty { null }
         }.getOrNull()
@@ -91,11 +98,35 @@ object CafeAuthSync {
         val paused: Boolean = false,
         val pauseTitle: String = "",
         val pauseBody: String = "",
+        val offline: Boolean = false,
     )
+
+    private const val OFFLINE_PASS_MS = 7L * 24 * 3600 * 1000
+
+    /** 서버에 닿지 못했을 때의 판정. last 는 이 기기가 마지막으로 서버에서 받은 답("pass"·"paused"·"deny", 없으면 null).
+     *  인증을 마친 기기(hasTok)는 통신이 안 된다는 이유만으로 막지 않는다. */
+    internal fun offlineState(
+        hasTok: Boolean,
+        last: String?,
+        pauseTitle: String,
+        pauseBody: String,
+        enforceAt: Long,
+        passAt: Long,
+        now: Long,
+    ): GateState {
+        val beforeEnforce = enforceAt == 0L || now < enforceAt
+        val pass = when {
+            hasTok && last == "paused" -> return GateState(false, enforceAt, true, pauseTitle, pauseBody, offline = true)
+            hasTok && last == "deny" -> beforeEnforce
+            hasTok -> true
+            else -> now - passAt < OFFLINE_PASS_MS || beforeEnforce
+        }
+        return GateState(pass, enforceAt, offline = true)
+    }
 
     /** 정회원 권한 확인(블로킹 — 백그라운드 스레드에서 호출). 서버로는 인증에 쓰던 해시(th)뿐 보낸다.
      *  원문 비밀값이 없는(옛 버전에서 인증한) 사용자는 th 를 만들 수 없어 임시 값으로 묻고 미통과로 본다.
-     *  서버에 닿지 못하면 마지막 통과가 7일 안일 때만 통과시키고, 아니면 알고 있던 제한 시각 전까지만 통과시킨다. */
+     *  서버에 닿지 못하면 offlineState 로 판정한다. */
     fun checkGate(ctx: Context): GateState {
         val pr = p(ctx)
         val now = System.currentTimeMillis()
@@ -104,21 +135,31 @@ object CafeAuthSync {
         val resp = req("GET", "/cafe-auth/status?th=$th", null)
         val j = runCatching { JSONObject(resp ?: "") }.getOrNull()
         if (j == null || !j.optBoolean("ok", false)) {
-            val cached = pr.getLong("gate_enforce_at", 0)
-            if (now - pr.getLong("gate_pass_at", 0) < 7L * 24 * 3600 * 1000) return GateState(true, cached)
-            return GateState(cached == 0L || now < cached, cached)
+            return offlineState(
+                tok.isNotEmpty(),
+                pr.getString("gate_last", null),
+                pr.getString("gate_pause_title", "") ?: "",
+                pr.getString("gate_pause_body", "") ?: "",
+                pr.getLong("gate_enforce_at", 0),
+                pr.getLong("gate_pass_at", 0),
+                now,
+            )
         }
         val enforceAt = j.optLong("gateEnforceAt", 0)
         val pass = (tok.isNotEmpty() && j.optBoolean("verified", false)) || j.optBoolean("exempt", false)
         val e = pr.edit()
         if (enforceAt != 0L) e.putLong("gate_enforce_at", enforceAt) else e.remove("gate_enforce_at")
         if (pass) e.putLong("gate_pass_at", now)
-        e.apply()
         // 운영자가 서비스를 멈춘 경우 — 예외 대상이 아니면 서버가 안내문과 함께 알려 준다(인증으로는 풀리지 않는다).
-        if (!pass && j.optBoolean("paused", false)) {
-            return GateState(false, enforceAt, true, j.optString("pauseTitle", ""), j.optString("pauseBody", ""))
-        }
-        return GateState(pass, enforceAt)
+        val paused = !pass && j.optBoolean("paused", false)
+        val title = j.optString("pauseTitle", "")
+        val body = j.optString("pauseBody", "")
+        // 통신이 안 될 때 그대로 따를 수 있게 이번 답을 남긴다.
+        if (tok.isEmpty()) e.remove("gate_last")
+        else e.putString("gate_last", if (pass) "pass" else if (paused) "paused" else "deny")
+        if (paused) e.putString("gate_pause_title", title).putString("gate_pause_body", body)
+        e.apply()
+        return if (paused) GateState(false, enforceAt, true, title, body) else GateState(pass, enforceAt)
     }
 
     /** 단톡방 안내를 받을 수 있는 상태(인증 확인 때 원문 비밀값을 보관한 경우). 이전 버전에서 인증한 사람은 없다. */

@@ -40,6 +40,35 @@ object CafeGate {
     private var pauseBypass = false
     private var onProceed: (() -> Unit)? = null
 
+    private val RETRY_MS = longArrayOf(3_000, 5_000, 10_000, 20_000, 60_000)
+    private val handler = Handler(Looper.getMainLooper())
+    private var retry: Runnable? = null
+    private var retryCount = 0
+    private var lastLogged = ""
+
+    /** 통신이 안 돼 저장해 둔 상태로 판정했으면 서버가 답할 때까지 다시 묻는다. */
+    private fun scheduleRetry(act: AppCompatActivity, offline: Boolean) {
+        retry?.let { handler.removeCallbacks(it) }
+        retry = null
+        if (!offline) { retryCount = 0; return }
+        val delay = RETRY_MS[minOf(retryCount, RETRY_MS.lastIndex)]
+        retryCount++
+        retry = Runnable { if (!act.isFinishing && !act.isDestroyed) check(act) }.also { handler.postDelayed(it, delay) }
+    }
+
+    private fun logState(act: AppCompatActivity, st: CafeAuthSync.GateState) {
+        val result = when {
+            st.pass -> "통과"
+            st.paused -> "중지 안내"
+            st.enforceAt != 0L && System.currentTimeMillis() >= st.enforceAt -> "인증 창"
+            else -> "유예 안내"
+        }
+        val line = "회원 확인: $result (${if (st.offline) "통신 안 됨" else "서버 응답"}, 인증 보관=${if (CafeAuthSync.hasChatToken(act)) "있음" else "없음"})"
+        if (line == lastLogged) return
+        lastLogged = line
+        CrashLog.event(act, line)
+    }
+
     /** 인증 안내·차단창을 지나 앱을 쓸 수 있게 되면 한 번만 부른다. */
     private fun proceed() {
         val f = onProceed
@@ -90,7 +119,7 @@ object CafeGate {
     /** 앱 화면을 거치지 않는 외부 호출(음성 비서)을 막아야 하면 그 이유, 재생해도 되면 null — 화면의 판정(check)과 같은 기준. 백그라운드 스레드에서 부른다. */
     fun externalDenial(ctx: android.content.Context): String? {
         if (!enabled) return null
-        if (CafeAuthSync.isPending(ctx)) CafeAuthSync.pollResult(ctx)
+        if (CafeAuthSync.hasUnresolved(ctx)) CafeAuthSync.pollResult(ctx)
         val st = CafeAuthSync.checkGate(ctx)
         if (st.pass) return null
         // 서비스 중지는 인증을 마친 사람에게도 온다 — 인증하라고 말하면 틀린 안내가 된다.
@@ -103,13 +132,17 @@ object CafeGate {
         checking = true
         Thread({
             // 코드 창이 닫혀 있는 동안 서버가 확인했다면 이 앱은 아직 모른다 — 대기 중인 인증이 있으면 먼저 결과를 받아 둔다.
-            if (CafeAuthSync.isPending(act)) CafeAuthSync.pollResult(act)
+            if (CafeAuthSync.hasUnresolved(act)) CafeAuthSync.pollResult(act)
             val st = CafeAuthSync.checkGate(act)
             act.runOnUiThread {
                 checking = false
                 if (act.isFinishing || act.isDestroyed) return@runOnUiThread
                 lastCheckAt = System.currentTimeMillis()
                 val now = System.currentTimeMillis()
+                logState(act, st)
+                scheduleRetry(act, st.offline)
+                // 저장해 둔 중지 안내를 띄운 뒤 서버 답이 달라졌으면 그 창부터 닫는다.
+                if (!st.paused && pausedDlg?.isShowing == true) { pausedDlg?.dismiss(); pausedDlg = null; blockDlg = null }
                 when {
                     st.pass -> { blockDlg?.dismiss(); blockDlg = null; proceed() }
                     st.paused -> if (!pauseBypass) showPaused(act, st.pauseTitle, st.pauseBody) else proceed()
@@ -329,11 +362,13 @@ object CafeGate {
 
     private fun recheckAfterAuth(act: AppCompatActivity, onPass: () -> Unit = { proceed() }) {
         Thread({
-            if (CafeAuthSync.isPending(act)) CafeAuthSync.pollResult(act)
+            if (CafeAuthSync.hasUnresolved(act)) CafeAuthSync.pollResult(act)
             val st = CafeAuthSync.checkGate(act)
             act.runOnUiThread {
                 if (act.isFinishing || act.isDestroyed) return@runOnUiThread
                 lastCheckAt = System.currentTimeMillis()
+                logState(act, st)
+                scheduleRetry(act, st.offline)
                 if (st.pass) {
                     blockDlg?.dismiss(); blockDlg = null
                     Toast.makeText(act, "정회원 확인이 끝났어요", Toast.LENGTH_SHORT).show()
@@ -351,13 +386,15 @@ object CafeGate {
 
     /** 인증 코드를 받아 보여주고, 인증 화면(웹)을 열고, 끝날 때까지 기다린다. 확인되면 onConfirmed. */
     fun showAuth(act: AppCompatActivity, onConfirmed: () -> Unit) {
-        if (CafeAuthSync.isPending(act)) { showAuthDialog(act, CafeAuthSync.pendingCode(act), onConfirmed); return }
-        Toast.makeText(act, "인증 코드 생성 중…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(act, "확인 중…", Toast.LENGTH_SHORT).show()
         Thread({
-            val code = CafeAuthSync.startAuth(act)
+            // 발급해 둔 코드가 이미 확인됐으면 새 코드를 또 받게 하지 않는다.
+            val done = CafeAuthSync.hasUnresolved(act) && CafeAuthSync.pollResult(act) == "confirmed"
+            val code = if (done) null else if (CafeAuthSync.isPending(act)) CafeAuthSync.pendingCode(act) else CafeAuthSync.startAuth(act)
             act.runOnUiThread {
                 if (act.isFinishing || act.isDestroyed) return@runOnUiThread
-                if (code == null) Toast.makeText(act, "코드 생성 실패 — 네트워크를 확인하세요", Toast.LENGTH_LONG).show()
+                if (done) onConfirmed()
+                else if (code == null) Toast.makeText(act, "코드 생성 실패 — 네트워크를 확인하세요", Toast.LENGTH_LONG).show()
                 else showAuthDialog(act, code, onConfirmed)
             }
         }, "cafegate-start").start()

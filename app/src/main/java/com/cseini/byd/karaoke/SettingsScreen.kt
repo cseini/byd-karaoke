@@ -269,7 +269,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
     /** 웹페이지(브라우저)에서 인증을 끝내고 앱으로 돌아왔을 때 복구 — 다이얼로그를 이미 닫아 폴링이 멈춘
      *  상태라도, 설정 화면을 다시 열 때 한 번 더 확인해 "인증됨"을 놓치지 않는다. */
     fun recoverCafeAuth() {
-        if (CafeAuthSync.isVerified(activity) || !CafeAuthSync.isPending(activity)) return
+        if (CafeAuthSync.isVerified(activity) || !CafeAuthSync.hasUnresolved(activity)) return
         Thread({
             val status = CafeAuthSync.pollResult(activity)
             if (status == "confirmed") activity.runOnUiThread { refreshCafeAuthBtn() }
