@@ -159,10 +159,13 @@ object CafeGate {
         return f.format(ms)
     }
 
+    private const val GRADE_NOTE = "카페 등급은 매일 오전 5시 기준으로 확인해요. 그 시각에 연구원 등급 미만이었다면 다음 날 오전 5시 이후에 인증할 수 있어요."
+
     private val HOW_TO = "인증 방법\n" +
         "1. '지금 인증하기'를 누르면 인증 코드가 나와요\n" +
         "2. '인증 화면 열기'를 눌러 안내대로 카페 인증 게시판에 그 코드를 댓글로 남겨요\n" +
-        "3. 앱에서 확인될 때까지 기다려요(보통 15~30초, 길면 5분)"
+        "3. 앱에서 확인될 때까지 기다려요(보통 15~30초, 길면 5분)\n\n" +
+        GRADE_NOTE
 
     private fun showGrace(act: AppCompatActivity, enforceAt: Long) {
         val when_ = if (enforceAt != 0L) "${dateText(enforceAt)}부터는" else "곧"
@@ -347,7 +350,7 @@ object CafeGate {
                         .setNegativeButton("닫기", null).setOnDismissListener { onEnd() }.show()
                 } else {
                     Toast.makeText(act, when (r.error) {
-                        "not_member" -> "지금은 정회원 확인이 되지 않아요(등급 변경이나 활동정지일 수 있어요)"
+                        "not_member" -> "지금은 정회원 확인이 되지 않아요(등급 변경이나 활동정지일 수 있어요)\n$GRADE_NOTE"
                         "not_authenticated", "no_token" -> "인증 기록을 찾지 못했어요. 단톡방 입장을 다시 눌러 인증을 한 번 더 해 주세요"
                         "not_configured" -> "단톡방 안내를 준비 중이에요. 잠시 후 다시 시도해 주세요"
                         "rate_limited" -> "잠시 후 다시 시도해 주세요"
@@ -378,7 +381,7 @@ object CafeGate {
                     else if (pausedDlg?.isShowing == true) Toast.makeText(act, "아직 멈춰 있어요", Toast.LENGTH_SHORT).show()
                     else showPaused(act, st.pauseTitle, st.pauseBody)
                 } else {
-                    Toast.makeText(act, "아직 정회원으로 확인되지 않아요(등급이나 활동정지를 확인해 주세요)", Toast.LENGTH_LONG).show()
+                    Toast.makeText(act, "아직 정회원으로 확인되지 않아요(등급이나 활동정지를 확인해 주세요)\n$GRADE_NOTE", Toast.LENGTH_LONG).show()
                 }
             }
         }, "cafegate-recheck").start()
@@ -416,7 +419,7 @@ object CafeGate {
             setPadding(0, dp(14), 0, dp(14))
         })
         box.addView(TextView(act).apply {
-            text = "폰으로 하려면 카메라로 아래 QR을 찍어 주세요. 이 화면에서 하려면 '인증 화면 열기'를 누르세요. 댓글을 남기면 이 창에서 자동으로 확인돼요."
+            text = "폰으로 하려면 카메라로 아래 QR을 찍어 주세요. 이 화면에서 하려면 '인증 화면 열기'를 누르세요. 댓글을 남기면 이 창에서 자동으로 확인돼요.\n\n$GRADE_NOTE"
             textSize = 13f
         })
         CafeAuthSync.webUrl(act)?.let { u ->
@@ -459,7 +462,7 @@ object CafeGate {
                                 handler.postDelayed({ if (dlg.isShowing) dlg.dismiss(); onConfirmed() }, 1200)
                             }
                             "expired" -> { stat.text = "코드가 만료됐어요 — 닫고 다시 시도하세요"; stat.setTextColor(0xFFFF6B6B.toInt()) }
-                            "rejected" -> { stat.text = "정회원으로 확인되지 않았어요(등급이나 활동정지를 확인해 주세요)"; stat.setTextColor(0xFFFF6B6B.toInt()) }
+                            "rejected" -> { stat.text = "정회원으로 확인되지 않았어요(등급이나 활동정지를 확인해 주세요)\n$GRADE_NOTE"; stat.setTextColor(0xFFFF6B6B.toInt()) }
                             else -> task?.let { handler.postDelayed(it, 5000) }
                         }
                     }
