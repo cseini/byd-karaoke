@@ -36,7 +36,7 @@ object CafeGate {
     private var lastCheckAt = 0L
     private var graceShown = false
     private var blockDlg: AlertDialog? = null
-    private var checking = false
+    private var checking: Activity? = null
     private var pauseBypass = false
     private var onProceed: (() -> Unit)? = null
 
@@ -128,23 +128,23 @@ object CafeGate {
     }
 
     private fun check(act: AppCompatActivity) {
-        if (checking) return
-        checking = true
+        if (checking === act) return
+        checking = act
         Thread({
             // 코드 창이 닫혀 있는 동안 서버가 확인했다면 이 앱은 아직 모른다 — 대기 중인 인증이 있으면 먼저 결과를 받아 둔다.
             if (CafeAuthSync.hasUnresolved(act)) CafeAuthSync.pollResult(act)
             val st = CafeAuthSync.checkGate(act)
             act.runOnUiThread {
-                checking = false
+                if (checking === act) checking = null
                 if (act.isFinishing || act.isDestroyed) return@runOnUiThread
                 lastCheckAt = System.currentTimeMillis()
                 val now = System.currentTimeMillis()
                 logState(act, st)
                 scheduleRetry(act, st.offline)
                 // 저장해 둔 중지 안내를 띄운 뒤 서버 답이 달라졌으면 그 창부터 닫는다.
-                if (!st.paused && pausedDlg?.isShowing == true) { pausedDlg?.dismiss(); pausedDlg = null; blockDlg = null }
+                if (!st.paused && pausedDlg != null) { pausedDlg.close(); if (blockDlg === pausedDlg) blockDlg = null; pausedDlg = null }
                 when {
-                    st.pass -> { blockDlg?.dismiss(); blockDlg = null; proceed() }
+                    st.pass -> { blockDlg.close(); blockDlg = null; proceed() }
                     st.paused -> if (!pauseBypass) showPaused(act, st.pauseTitle, st.pauseBody) else proceed()
                     st.enforceAt != 0L && now >= st.enforceAt -> showBlock(act)
                     else -> if (!graceShown) { graceShown = true; showGrace(act, st.enforceAt) } else proceed()
@@ -185,8 +185,8 @@ object CafeGate {
     private var pausedDlg: AlertDialog? = null
 
     private fun showPaused(act: AppCompatActivity, title: String, body: String) {
-        if (pausedDlg?.isShowing == true) return
-        blockDlg?.dismiss()
+        if (pausedDlg.shownOn(act)) return
+        blockDlg.close()
         val dlg = AlertDialog.Builder(act)
             .setTitle(title.ifEmpty { "서비스를 잠시 멈췄어요" })
             .setMessage(body.ifEmpty { "이용을 잠시 멈췄어요. 다시 열리면 카페 공지로 안내드릴게요." })
@@ -203,6 +203,7 @@ object CafeGate {
             .setNeutralButton("업데이트 확인", null)
             .setNegativeButton("앱 닫기") { _, _ -> act.finishAffinity() }
             .create()
+        dlg.setOwnerActivity(act)
         dlg.show()
         // '확인'은 창을 닫지 않고 지금 상태를 다시 묻는다 — 서비스가 다시 열렸으면 바로 풀린다.
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { recheckAfterAuth(act) }
@@ -212,8 +213,14 @@ object CafeGate {
         pausedDlg = dlg
     }
 
+    private fun AlertDialog?.shownOn(act: Activity) = this != null && isShowing && ownerActivity === act
+
+    /** 파괴된 화면의 창은 시스템이 이미 치워서 dismiss 하면 예외가 난다. */
+    private fun AlertDialog?.close() { if (this != null && isShowing && ownerActivity?.isDestroyed == false) dismiss() }
+
     private fun showBlock(act: AppCompatActivity) {
-        if (blockDlg?.isShowing == true) return
+        if (blockDlg.shownOn(act)) return
+        blockDlg.close()
         val dlg = AlertDialog.Builder(act)
             .setTitle("정회원 인증이 필요해요")
             .setView(ScrollView(act).apply {
@@ -236,6 +243,7 @@ object CafeGate {
             .setNeutralButton("업데이트 확인", null)
             .setNegativeButton("앱 닫기") { _, _ -> act.finishAffinity() }
             .create()
+        dlg.setOwnerActivity(act)
         dlg.show()
         // 인증 화면이 뜨는 동안에도 이 안내가 뒤에 남아 있어야 하므로 누르면 닫히지 않게 한다.
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { showAuth(act) { afterGateAuth(act) } }
@@ -373,12 +381,12 @@ object CafeGate {
                 logState(act, st)
                 scheduleRetry(act, st.offline)
                 if (st.pass) {
-                    blockDlg?.dismiss(); blockDlg = null
+                    blockDlg.close(); blockDlg = null
                     Toast.makeText(act, "정회원 확인이 끝났어요", Toast.LENGTH_SHORT).show()
                     onPass()
                 } else if (st.paused) {
                     if (pauseBypass) proceed()
-                    else if (pausedDlg?.isShowing == true) Toast.makeText(act, "아직 멈춰 있어요", Toast.LENGTH_SHORT).show()
+                    else if (pausedDlg.shownOn(act)) Toast.makeText(act, "아직 멈춰 있어요", Toast.LENGTH_SHORT).show()
                     else showPaused(act, st.pauseTitle, st.pauseBody)
                 } else {
                     Toast.makeText(act, "아직 정회원으로 확인되지 않아요(등급이나 활동정지를 확인해 주세요)\n$GRADE_NOTE", Toast.LENGTH_LONG).show()
@@ -454,12 +462,12 @@ object CafeGate {
                 Thread({
                     val status = CafeAuthSync.pollResult(act)
                     act.runOnUiThread {
-                        if (!dlg.isShowing) return@runOnUiThread
+                        if (!dlg.isShowing || act.isDestroyed) return@runOnUiThread
                         when (status) {
                             "confirmed" -> {
                                 stat.text = "✓ 확인됐어요!"
                                 stat.setTextColor(0xFF35FF7A.toInt())
-                                handler.postDelayed({ if (dlg.isShowing) dlg.dismiss(); onConfirmed() }, 1200)
+                                handler.postDelayed({ if (dlg.isShowing && !act.isDestroyed) dlg.dismiss(); onConfirmed() }, 1200)
                             }
                             "expired" -> { stat.text = "코드가 만료됐어요 — 닫고 다시 시도하세요"; stat.setTextColor(0xFFFF6B6B.toInt()) }
                             "rejected" -> { stat.text = "정회원으로 확인되지 않았어요(등급이나 활동정지를 확인해 주세요)\n$GRADE_NOTE"; stat.setTextColor(0xFFFF6B6B.toInt()) }
