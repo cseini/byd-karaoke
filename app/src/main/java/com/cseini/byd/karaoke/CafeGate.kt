@@ -163,7 +163,7 @@ object CafeGate {
 
     private val HOW_TO = "인증 방법\n" +
         "1. '지금 인증하기'를 누르면 인증 코드가 나와요\n" +
-        "2. '인증 화면 열기'를 눌러 안내대로 카페 인증 게시판에 그 코드를 댓글로 남겨요\n" +
+        "2. '인증 화면 열기'를 눌러 안내대로 인증 메모 게시판에 코드만 새 메모로 남겨요(댓글에 적으면 안 돼요)\n" +
         "3. 앱에서 확인될 때까지 기다려요(보통 15~30초, 길면 5분)\n\n" +
         GRADE_NOTE
 
@@ -410,7 +410,7 @@ object CafeGate {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(16), dp(20), dp(8))
         }
-        box.addView(TextView(act).apply { text = "아래 코드를 카페 인증 게시판에 댓글로 남겨 주세요"; textSize = 15f })
+        box.addView(TextView(act).apply { text = "아래 코드만 인증 메모 게시판에 새 메모로 남겨 주세요(댓글 X)"; textSize = 15f })
         box.addView(TextView(act).apply {
             text = code
             textSize = 32f
@@ -419,7 +419,7 @@ object CafeGate {
             setPadding(0, dp(14), 0, dp(14))
         })
         box.addView(TextView(act).apply {
-            text = "폰으로 하려면 카메라로 아래 QR을 찍어 주세요. 이 화면에서 하려면 '인증 화면 열기'를 누르세요. 댓글을 남기면 이 창에서 자동으로 확인돼요.\n\n$GRADE_NOTE"
+            text = "폰으로 하려면 카메라로 아래 QR을 찍어 주세요. 이 화면에서 하려면 '인증 화면 열기'를 누르세요. 메모를 남기면 이 창에서 자동으로 확인돼요.\n\n$GRADE_NOTE"
             textSize = 13f
         })
         CafeAuthSync.webUrl(act)?.let { u ->
