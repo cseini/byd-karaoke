@@ -221,7 +221,16 @@ class MixRecorder(
         }
         voiceWrite = 0
 
-        val writer = WavIo.Writer(outFile, rate)
+        // 저장 위치를 못 열면(외장 볼륨 빠짐 등 FileNotFoundException) 앱이 죽지 않게 — 이미 연 마이크·효과를 풀고 오류 문구로 돌려준다(FB#540).
+        val writer = try {
+            WavIo.Writer(outFile, rate)
+        } catch (t: Throwable) {
+            runCatching { record.release() }
+            runCatching { aec?.release() }; aec = null
+            runCatching { ns?.release() }; ns = null
+            android.util.Log.w("KaraokeMic", "녹음 파일 열기 실패 path=${outFile.absolutePath}: $t")
+            return "녹음 파일을 만들 수 없어요(저장 위치 확인): ${t.javaClass.simpleName}"
+        }
         outputFile = outFile
         record.startRecording()
         val s0 = if (speed > 0.05f) speed.toDouble() else 1.0

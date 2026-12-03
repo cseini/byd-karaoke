@@ -43,7 +43,18 @@ object Storage {
     /** mode: "internal" | "sd"(없으면 내부로 폴백). */
     fun recordingsDir(ctx: Context, mode: String): File {
         val base = if (mode == "sd") (sdBase(ctx) ?: internalBase(ctx)) else internalBase(ctx)
-        return File(base, FOLDER).apply { mkdirs() }
+        val dir = File(base, FOLDER).apply { mkdirs() }
+        if (dir.isDirectory && dir.canWrite()) return dir
+        // 외장 볼륨이 빠졌거나 폴더를 못 만들면(FB#540: ENOENT 로 녹음 시작이 죽음) 쓸 수 있는 다른 위치로 돌린다 — 앱 전용 외부 폴더 → 내부 저장소 순.
+        val fallbacks = ctx.getExternalFilesDirs(null).filterNotNull() + ctx.filesDir
+        for (b in fallbacks) {
+            val d = File(b, FOLDER).apply { mkdirs() }
+            if (d.isDirectory && d.canWrite()) {
+                Log.w("Storage", "녹음 폴더를 쓸 수 없어 대체 위치 사용: ${dir.absolutePath} → ${d.absolutePath}")
+                return d
+            }
+        }
+        return dir
     }
 
     /** 해당 볼륨의 남은 여유 공간(bytes). */
