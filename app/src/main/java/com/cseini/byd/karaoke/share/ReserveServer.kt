@@ -167,6 +167,7 @@ object ReserveServer {
                 .put("videoId", s.videoId)
                 .put("title", s.title)
                 .put("streamUrl", s.streamUrl ?: JSONObject.NULL)
+                .put("enabled", SecondScreenState.enabled)
                 .put("live", live)
                 .put("duration", s.durationMs)
                 .put("playing", s.isPlaying)

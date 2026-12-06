@@ -82,6 +82,11 @@ object SecondScreenPage {
  #loading{position:fixed;inset:0;z-index:12;background:#000;display:none;flex-direction:column;justify-content:center;align-items:center;color:#9ab}
  #loading .li{font-size:66px;animation:vpulse 1.1s ease-in-out infinite}
  #loading .lt{font-size:26px;font-weight:800;color:#41e0ff;margin-top:16px}
+ /* 헤드유닛에서 세컨드스크린이 꺼져 있을 때 안내 */
+ #disabled{position:fixed;inset:0;z-index:15;background:#06080f;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;color:#9ab}
+ #disabled .di{font-size:66px}
+ #disabled .dt{font-size:28px;font-weight:900;color:#ffd23f;margin:14px 0 10px}
+ #disabled .ds{font-size:18px;line-height:1.6;max-width:560px}
  /* 시작 게이트 */
  #gate{position:fixed;inset:0;z-index:20;background:#06080f;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
  #gate h1{color:#41e0ff;font-size:34px;margin:0 0 10px}
@@ -131,6 +136,7 @@ object SecondScreenPage {
 <div id="voicescreen"><div class="vi" id="vi">🎙</div><div class="vt" id="vt"></div><div class="vs" id="vs"></div></div>
 <div id="countdown"></div>
 <div id="loading"><div class="li">⏳</div><div class="lt">로딩 중…</div></div>
+<div id="disabled"><div class="di">📴</div><div class="dt">헤드유닛에서 뒷좌석 화면이 꺼져 있어요</div><div class="ds">헤드유닛 노래방 앱에서 <b>연결 → 🖥 세컨드스크린</b>을 누른 뒤, 이 화면은 <b>자동으로 다시 연결</b>됩니다.</div></div>
 
 <div id="gate">
   <h1>🎤 뒷좌석 링크 노래방 화면</h1>
@@ -230,6 +236,8 @@ object SecondScreenPage {
    // 안전장치는 fetch 앞에 — /now 폴링이 계속 실패해도(연결 끊김·엉뚱한 서버) 20초 뒤 로딩을 풀어 무한로딩을 막는다.
    if(loadingPlay && Date.now()-loadingAt>20000){ loadingPlay=false; hideLoading(); }
    try{ var r=await fetch('/now',{cache:'no-store'}); d=await r.json(); }catch(e){ return; }
+   if(d.enabled===false){ loadingPlay=false; hideLoading(); document.getElementById('disabled').style.display='flex'; return; }
+   document.getElementById('disabled').style.display='none';
    var ms=performance.now()-t0; rtt.push(ms); if(rtt.length>8)rtt.shift();
    var minRtt=Math.min.apply(null,rtt);
 
