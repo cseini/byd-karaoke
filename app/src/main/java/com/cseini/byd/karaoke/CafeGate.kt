@@ -119,7 +119,7 @@ object CafeGate {
 
     /** 회원정보 수집·이용 동의(2026-12-20) — 동의 전에는 카페 서버를 부르지 않는다. 이미 동의했으면 바로 통과,
      *  아니면 동의 화면을 띄우고 동의해야만 다음 단계(onConsented)로 간다. 거부하면 앱을 종료한다(유예 없음). */
-    private fun ensureConsent(act: AppCompatActivity, onConsented: () -> Unit) {
+    fun ensureConsent(act: AppCompatActivity, onConsented: () -> Unit) {
         if (CafeConsent.isConsented(act)) { onConsented(); return }
         showConsentDialog(act, onConsented)
     }

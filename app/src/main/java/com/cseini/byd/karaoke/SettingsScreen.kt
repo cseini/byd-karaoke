@@ -244,7 +244,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
                 .show()
             return
         }
-        CafeGate.showAuth(activity) { refreshCafeAuthBtn() }
+        CafeGate.ensureConsent(activity) { CafeGate.showAuth(activity) { refreshCafeAuthBtn() } }
     }
 
     private fun refreshCafeAuthBtn() {
@@ -259,12 +259,12 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
             androidx.appcompat.app.AlertDialog.Builder(activity)
                 .setTitle("단톡방 입장")
                 .setMessage("단톡방 안내를 받으려면 카페 인증 코드를 한 번 더 남겨 확인해야 합니다.")
-                .setPositiveButton("진행") { _, _ -> CafeGate.showAuth(activity) { refreshCafeAuthBtn() } }
+                .setPositiveButton("진행") { _, _ -> CafeGate.ensureConsent(activity) { CafeGate.showAuth(activity) { refreshCafeAuthBtn() } } }
                 .setNegativeButton("취소", null)
                 .show()
             return
         }
-        CafeGate.showChat(activity) { refreshCafeAuthBtn() }
+        CafeGate.ensureConsent(activity) { CafeGate.showChat(activity) { refreshCafeAuthBtn() } }
     }
 
     /** 개인정보 안내(2026-12-20) — 안내문 다시 보기, 동의 철회(카페 인증 해제). */
