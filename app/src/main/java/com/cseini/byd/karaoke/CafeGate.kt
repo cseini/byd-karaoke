@@ -37,6 +37,7 @@ object CafeGate {
     private var lastCheckAt = 0L
     private var graceShown = false
     private var blockDlg: AlertDialog? = null
+    private var consentDlg: AlertDialog? = null
     private var checking: Activity? = null
     private var pauseBypass = false
     private var onProceed: (() -> Unit)? = null
@@ -121,6 +122,7 @@ object CafeGate {
      *  아니면 동의 화면을 띄우고 동의해야만 다음 단계(onConsented)로 간다. 거부하면 앱을 종료한다(유예 없음). */
     fun ensureConsent(act: AppCompatActivity, onConsented: () -> Unit) {
         if (CafeConsent.isConsented(act)) { onConsented(); return }
+        if (consentDlg.shownOn(act)) return
         showConsentDialog(act, onConsented)
     }
 
@@ -148,12 +150,14 @@ object CafeGate {
             .create()
         dlg.setOwnerActivity(act)
         dlg.show()
+        consentDlg = dlg
         val okBtn = dlg.getButton(AlertDialog.BUTTON_POSITIVE)
         okBtn.isEnabled = false
         check.setOnCheckedChangeListener { _, checked -> okBtn.isEnabled = checked }
         okBtn.setOnClickListener {
             CafeConsent.recordConsent(act)
             dlg.dismiss()
+            consentDlg = null
             onConsented()
         }
         dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { CafeConsent.showFullText(act) }
