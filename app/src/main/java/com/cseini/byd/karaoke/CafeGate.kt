@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -36,6 +37,7 @@ object CafeGate {
     private var lastCheckAt = 0L
     private var graceShown = false
     private var blockDlg: AlertDialog? = null
+    private var consentDlg: AlertDialog? = null
     private var checking: Activity? = null
     private var pauseBypass = false
     private var onProceed: (() -> Unit)? = null
@@ -106,19 +108,65 @@ object CafeGate {
     fun run(act: AppCompatActivity, onProceed: () -> Unit = {}) {
         if (!enabled) { onProceed(); return }
         this.onProceed = onProceed
-        check(act)
+        ensureConsent(act) { check(act) }
     }
 
     /** 앱이 오래 켜져 있는 차량 특성상, 돌아올 때 마지막 확인이 오래됐으면 다시 확인한다. */
     fun onResume(act: AppCompatActivity) {
         if (!enabled) return
         if (System.currentTimeMillis() - lastCheckAt < RECHECK_MS && blockDlg == null) return
-        check(act)
+        ensureConsent(act) { check(act) }
+    }
+
+    /** 회원정보 수집·이용 동의(2026-12-20) — 동의 전에는 카페 서버를 부르지 않는다. 이미 동의했으면 바로 통과,
+     *  아니면 동의 화면을 띄우고 동의해야만 다음 단계(onConsented)로 간다. 거부하면 앱을 종료한다(유예 없음). */
+    fun ensureConsent(act: AppCompatActivity, onConsented: () -> Unit) {
+        if (CafeConsent.isConsented(act)) { onConsented(); return }
+        if (consentDlg.shownOn(act)) return
+        showConsentDialog(act, onConsented)
+    }
+
+    private fun showConsentDialog(act: AppCompatActivity, onConsented: () -> Unit) {
+        val d = act.resources.displayMetrics.density
+        val dp = { v: Int -> (v * d).toInt() }
+        val box = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(4))
+        }
+        box.addView(TextView(act).apply { text = CafeConsent.SUMMARY_BODY; textSize = 14f })
+        val check = CheckBox(act).apply {
+            text = "위 내용을 확인했으며 회원정보 수집·이용에 동의합니다. (필수)"
+            textSize = 14f
+            setPadding(0, dp(12), 0, 0)
+        }
+        box.addView(check)
+        val dlg = AlertDialog.Builder(act)
+            .setTitle(CafeConsent.SUMMARY_TITLE)
+            .setView(ScrollView(act).apply { addView(box) })
+            .setCancelable(false)
+            .setPositiveButton("동의하고 계속", null)
+            .setNeutralButton("전체 안내 보기", null)
+            .setNegativeButton("동의하지 않음") { _, _ -> act.finishAffinity() }
+            .create()
+        dlg.setOwnerActivity(act)
+        dlg.show()
+        consentDlg = dlg
+        val okBtn = dlg.getButton(AlertDialog.BUTTON_POSITIVE)
+        okBtn.isEnabled = false
+        check.setOnCheckedChangeListener { _, checked -> okBtn.isEnabled = checked }
+        okBtn.setOnClickListener {
+            CafeConsent.recordConsent(act)
+            dlg.dismiss()
+            consentDlg = null
+            onConsented()
+        }
+        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { CafeConsent.showFullText(act) }
     }
 
     /** 앱 화면을 거치지 않는 외부 호출(음성 비서)을 막아야 하면 그 이유, 재생해도 되면 null — 화면의 판정(check)과 같은 기준. 백그라운드 스레드에서 부른다. */
     fun externalDenial(ctx: android.content.Context): String? {
         if (!enabled) return null
+        if (!CafeConsent.isConsented(ctx)) return "회원정보 수집·이용 동의가 필요합니다"
         if (CafeAuthSync.hasUnresolved(ctx)) CafeAuthSync.pollResult(ctx)
         val st = CafeAuthSync.checkGate(ctx)
         if (st.pass) return null

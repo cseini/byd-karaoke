@@ -11,7 +11,7 @@ import java.security.SecureRandom
  * 카페 글 안내·확인까지 전부 처리한다(오토전비 CafeAuthSync.java 와 동일 패턴).
  */
 object CafeAuthSync {
-    private const val BASE = "https://byd.cseini.co.kr"
+    private const val BASE = "https://cafe.usenu.kr"
     private const val PREFS = "cafeauth"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -71,6 +71,7 @@ object CafeAuthSync {
                 .put("label", android.os.Build.MODEL + " 헤드유닛")
                 .put("deviceTag", CafeNick.deviceTag(ctx))
                 .put("vehicleType", VehicleProbe.vehicleType())
+                .put("consent", JSONObject().put("v", CafeConsent.VERSION).put("at", CafeConsent.consentedAt(ctx)))
             val resp = req("POST", "/cafe-auth/register", body.toString()) ?: return null
             val j = JSONObject(resp)
             if (!j.optBoolean("ok", false)) return null
@@ -164,6 +165,11 @@ object CafeAuthSync {
 
     /** 단톡방 안내를 받을 수 있는 상태(인증 확인 때 원문 비밀값을 보관한 경우). 이전 버전에서 인증한 사람은 없다. */
     fun hasChatToken(ctx: Context): Boolean = !p(ctx).getString("tok", "").isNullOrEmpty()
+
+    /** 동의 철회(2026-12-20) — 로컬 인증 상태를 전부 지워 재인증이 필요하게 한다. */
+    fun clearAuth(ctx: Context) {
+        p(ctx).edit().clear().apply()
+    }
 
     class ChatResult(val url: String?, val password: String?, val error: String?)
 

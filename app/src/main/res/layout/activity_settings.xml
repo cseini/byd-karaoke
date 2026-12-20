@@ -55,6 +55,17 @@
             android:text="단톡방 입장" />
 
         <Button
+            android:id="@+id/btn_privacy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
+            app:backgroundTint="@color/tj_panel_light"
+            android:textColor="@color/tj_text_primary"
+            android:text="개인정보" />
+
+        <Button
             android:id="@+id/btn_check_update"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
