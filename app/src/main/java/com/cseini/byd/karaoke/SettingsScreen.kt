@@ -872,9 +872,6 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
         val message = view.findViewById<EditText>(R.id.fb_message)
         val withLog = view.findViewById<CheckBox>(R.id.fb_with_log)
         val status = view.findViewById<TextView>(R.id.fb_status)
-        view.findViewById<android.widget.Button>(R.id.fb_inquiries).setOnClickListener {
-            InquiryDialog.show(activity) { secret, text, done -> FeedbackSender.send(activity, "기타", text, false, secret, done) }
-        }
         val dialog = androidx.appcompat.app.AlertDialog.Builder(activity)
             .setView(view)
             .setPositiveButton("보내기", null)   // 아래에서 직접 제어(전송 중 닫히지 않게)
@@ -891,7 +888,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
                 status.text = "보내는 중…"
                 FeedbackSender.send(activity, category, text, withLog.isChecked) { ok ->
                     if (ok) {
-                        Toast.makeText(activity, "의견을 보냈습니다. 답장은 '보낸 문의와 답장'에서 볼 수 있어요", Toast.LENGTH_LONG).show()
+                        Toast.makeText(activity, "의견을 보냈습니다. 감사합니다!", Toast.LENGTH_SHORT).show()
                         dialog.dismiss()
                     } else {
                         status.text = "전송 실패 — 네트워크를 확인하고 다시 시도해주세요"

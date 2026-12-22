@@ -529,13 +529,6 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        if (savedInstanceState == null) Thread {
-            runCatching { Inquiries.refresh(applicationContext) }
-            if (Inquiries.unread(applicationContext) > 0) runOnUiThread {
-                android.widget.Toast.makeText(this, "보낸 문의에 답장이 왔어요. 설정의 의견 보내기에서 확인해 주세요", android.widget.Toast.LENGTH_LONG).show()
-            }
-        }.start()
-
         // 튕김 추적: 진짜 크래시(crash.txt)만 팝업으로 표시. '비정상 종료(재시작)' 팝업은
         // BYD 분할화면 리사이즈가 매번 Activity 를 재생성해 오탐이 잦아 제거(이벤트 로그엔 계속 남김).
         CrashLog.install(this)
