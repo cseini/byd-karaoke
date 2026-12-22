@@ -108,6 +108,7 @@ object ThirdPartyConsent {
 
     /** 동의를 이미 받았으면 바로 onDone, 아니면 닫기 불가 다이얼로그로 막는다. */
     fun gate(activity: Activity, settings: com.cseini.byd.karaoke.data.SettingsStore, onDone: () -> Unit) {
+        android.util.Log.d("NOTICE", com.cseini.byd.karaoke.Notice.TEXT)
         if (settings.thirdPartyConsentGiven) {
             if (!settings.thirdPartyConsentSynced) {
                 send(activity) { ok -> if (ok) settings.thirdPartyConsentSynced = true }

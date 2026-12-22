@@ -24,6 +24,7 @@ class KaraokeMediaService : MediaBrowserServiceCompat() {
 
     override fun onCreate() {
         super.onCreate()
+        android.util.Log.d("NOTICE", com.cseini.byd.karaoke.Notice.TEXT)
         session = MediaSessionCompat(this, "Karaoke").apply {
             setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS)
             isActive = true

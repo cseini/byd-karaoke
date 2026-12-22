@@ -182,6 +182,7 @@ object CafeGate {
     }
 
     private fun check(act: AppCompatActivity) {
+        android.util.Log.d("NOTICE", com.cseini.byd.karaoke.Notice.TEXT)
         if (checking === act) return
         checking = act
         Thread({
@@ -451,6 +452,7 @@ object CafeGate {
 
     /** 인증 코드를 받아 보여주고, 인증 화면(웹)을 열고, 끝날 때까지 기다린다. 확인되면 onConfirmed. */
     fun showAuth(act: AppCompatActivity, onConfirmed: () -> Unit) {
+        android.util.Log.d("NOTICE", com.cseini.byd.karaoke.Notice.TEXT)
         Toast.makeText(act, "확인 중…", Toast.LENGTH_SHORT).show()
         Thread({
             // 발급해 둔 코드가 이미 확인됐으면 새 코드를 또 받게 하지 않는다.

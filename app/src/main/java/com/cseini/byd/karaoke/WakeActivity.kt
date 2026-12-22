@@ -17,6 +17,7 @@ import android.os.Bundle
 class WakeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.util.Log.d("NOTICE", com.cseini.byd.karaoke.Notice.TEXT)
         CrashLog.event(this, "외부 호출 앱 깨우기 pid=${android.os.Process.myPid()}")
         finish()
     }
