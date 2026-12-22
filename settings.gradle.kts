@@ -1,4 +1,14 @@
 pluginManagement {
+    // AGP 8.13.2 에 든 D8/R8 은 코틀린 2.3 까지만 지원 → 코틀린 2.5 용으로 새 R8 을 지정(AGP 를 올리면 제거).
+    buildscript {
+        repositories {
+            google()
+            mavenCentral()
+        }
+        dependencies {
+            classpath("com.android.tools:r8:9.6.3")
+        }
+    }
     repositories {
         google()
         mavenCentral()
