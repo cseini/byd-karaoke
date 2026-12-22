@@ -269,16 +269,14 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
 
     /** 개인정보 안내(2026-12-20) — 안내문 다시 보기, 동의 철회(카페 인증 해제). */
     private fun onPrivacyButton() {
-        androidx.appcompat.app.AlertDialog.Builder(activity)
-            .setTitle("개인정보 안내")
-            .setItems(arrayOf("회원정보 수집·이용 안내 다시 보기", "동의 철회(카페 인증 해제)")) { _, which ->
-                when (which) {
-                    0 -> CafeConsent.showFullText(activity)
-                    1 -> confirmWithdrawConsent()
-                }
-            }
-            .setNegativeButton("닫기", null)
-            .show()
+        tileMenu(
+            activity, "개인정보 안내",
+            listOf(
+                Tile("📄", "안내\n다시 보기", "회원정보 수집·이용") { CafeConsent.showFullText(activity) },
+                Tile("⛔", "동의 철회", "카페 인증 해제") { confirmWithdrawConsent() },
+            ),
+            "닫기",
+        )
     }
 
     private fun confirmWithdrawConsent() {

@@ -446,26 +446,17 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     /** 카드 탭 — 그 곡의 내 녹음이 있으면 부르기/다시듣기 선택, 없으면 바로 부르기. */
     private fun pickPlayOrReplay(item: com.cseini.byd.karaoke.data.PlayHistoryItem) {
         val rec = recordings.all().firstOrNull { it.videoId == item.videoId && java.io.File(it.path).exists() }
-        val opts = ArrayList<String>()
-        opts.add("🎤 부르기")
-        if (rec != null) opts.add("▶ 내 녹음 다시듣기")
-        opts.add("🗑 목록에서 삭제")
-        AlertDialog.Builder(this)
-            .setTitle(item.title)
-            .setItems(opts.toTypedArray()) { _, which ->
-                when (opts[which]) {
-                    "🎤 부르기" -> playNow(QueueItem(item.videoId, item.title))
-                    "▶ 내 녹음 다시듣기" -> rec?.let { onReplayRecording(it) }
-                    "🗑 목록에서 삭제" -> {
-                        playHistory.removeByVideoId(item.videoId)
-                        val recs = recordings.all().filter { it.videoId == item.videoId }
-                        if (recs.isNotEmpty()) recordings.removeItems(recs)
-                        refreshHistory()
-                        toast("목록에서 삭제했어요")
-                    }
-                }
-            }
-            .show()
+        val tiles = ArrayList<Tile>()
+        tiles.add(Tile("🎤", "부르기") { playNow(QueueItem(item.videoId, item.title)) })
+        if (rec != null) tiles.add(Tile("▶️", "내 녹음\n다시듣기") { onReplayRecording(rec) })
+        tiles.add(Tile("🗑️", "목록에서\n삭제") {
+            playHistory.removeByVideoId(item.videoId)
+            val recs = recordings.all().filter { it.videoId == item.videoId }
+            if (recs.isNotEmpty()) recordings.removeItems(recs)
+            refreshHistory()
+            toast("목록에서 삭제했어요")
+        })
+        tileMenu(this, item.title, tiles)
     }
 
     /** 최근곡 카드의 점수 배지 탭 → 그 곡의 채점 심사평(항목별)을 보여준다. */
@@ -1021,11 +1012,8 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     /** "🎵 차트" — 진짜 노래방 기기처럼 최신곡·장르별 인기차트 버튼으로 목록을 고른다. */
     private fun showChartPicker() {
         val sources = com.cseini.byd.karaoke.data.KaraokeCharts.Source.values()
-        val labels = sources.map { it.label }.toTypedArray()
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("최신곡 · 인기차트")
-            .setItems(labels) { _, i -> loadChart(sources[i]) }
-            .show()
+        val icons = listOf("🔥", "✨", "🎻", "💃", "🎺", "🎧", "🎤", "🎬")
+        tileMenu(this, "최신곡 · 인기차트", sources.mapIndexed { i, src -> Tile(icons[i], src.label) { loadChart(src) } })
     }
 
     private fun loadChart(source: com.cseini.byd.karaoke.data.KaraokeCharts.Source) {
@@ -1157,13 +1145,14 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
 
     /** 하단 '🔗 연결' → 예약 서버 / 세컨드스크린 중 선택(둘 다 QR 팝업). */
     private fun showConnectMenu() {
-        AlertDialog.Builder(this)
-            .setTitle("🔗 연결")
-            .setItems(
-                arrayOf("📱 예약 서버 (승객 폰으로 검색·예약)", "🖥 세컨드스크린 (뒷좌석 태블릿 영상)"),
-            ) { _, which -> if (which == 0) showReserveServer() else showSecondScreenConnect() }
-            .setNegativeButton("닫기", null)
-            .show()
+        tileMenu(
+            this, "🔗 연결",
+            listOf(
+                Tile("📱", "예약 서버", "승객 폰으로 검색·예약") { showReserveServer() },
+                Tile("🖥️", "세컨드스크린", "뒷좌석 태블릿 영상") { showSecondScreenConnect() },
+            ),
+            "닫기",
+        )
     }
 
     /** 세컨드스크린 접속 QR(…/screen). 서버·host·FGS 보장. 태블릿이 "화면 켜기"를 누르면 자동으로 닫힌다. */
