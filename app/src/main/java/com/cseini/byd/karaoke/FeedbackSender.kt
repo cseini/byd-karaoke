@@ -14,7 +14,8 @@ import java.net.URL
 object FeedbackSender {
     private const val ENDPOINT = "https://byd.cseini.co.kr/feedback"
 
-    fun send(ctx: Context, category: String, message: String, attachLog: Boolean, onDone: (Boolean) -> Unit) {
+    /** [secret] 은 답장을 받을 문의의 비밀값 — 새 문의면 새로 만들고, 이어 보낼 때는 그 문의의 값을 넘긴다. */
+    fun send(ctx: Context, category: String, message: String, attachLog: Boolean, secret: String = Inquiries.newSecret(), onDone: (Boolean) -> Unit) {
         val app = ctx.applicationContext
         val body = JSONObject()
             .put("app", "karaoke")
@@ -24,6 +25,7 @@ object FeedbackSender {
             .put("appVer", BuildConfig.VERSION_NAME)
             .put("category", category)
             .put("message", message)
+            .put("thread_h", Inquiries.threadH(secret))
         if (attachLog) body.put("applog", applog(app))
         val payload = body.toString()
         val handler = android.os.Handler(app.mainLooper)
@@ -41,6 +43,7 @@ object FeedbackSender {
                 conn.inputStream.use { it.readBytes() }
                 conn.responseCode in 200..299
             }.getOrDefault(false)
+            if (ok) Inquiries.recordSent(app, secret, message)
             handler.post { onDone(ok) }
         }.start()
     }
