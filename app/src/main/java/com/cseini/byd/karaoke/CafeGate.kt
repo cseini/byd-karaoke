@@ -453,10 +453,19 @@ object CafeGate {
             act.runOnUiThread {
                 if (act.isFinishing || act.isDestroyed) return@runOnUiThread
                 if (done) onConfirmed()
-                else if (code == null) Toast.makeText(act, "코드 생성 실패 — 네트워크를 확인하세요", Toast.LENGTH_LONG).show()
+                else if (code == null) showCodeFail(act)
                 else showAuthDialog(act, code, onConfirmed)
             }
         }, "cafegate-start").start()
+    }
+
+    private fun showCodeFail(act: AppCompatActivity) {
+        AlertDialog.Builder(act)
+            .setTitle("인증 코드를 만들지 못했어요")
+            .setMessage("네트워크 연결을 확인한 뒤 '업데이트 확인'을 눌러 최신 버전을 설치하고 다시 인증해 주세요.\n\n앱에서 업데이트가 안 되면 karaoke.usenu.kr 에서 최신 설치 파일을 직접 받아, 기존 앱을 지우지 말고 덮어 설치해 주세요.")
+            .setPositiveButton("업데이트 확인") { _, _ -> checkUpdateFromBlock(act) }
+            .setNegativeButton("닫기", null)
+            .show()
     }
 
     private fun showAuthDialog(act: AppCompatActivity, code: String, onConfirmed: () -> Unit) {
