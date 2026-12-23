@@ -45,7 +45,7 @@ object CafeGate {
     private var blockDlg: AlertDialog? = null
     private var consentDlg: AlertDialog? = null
     private var checking: Activity? = null
-    private var pauseBypass = false
+    private const val BYPASS_TAPS = 5
     private var onProceed: (() -> Unit)? = null
 
     private val RETRY_MS = longArrayOf(3_000, 5_000, 10_000, 20_000, 60_000)
@@ -84,7 +84,17 @@ object CafeGate {
         f?.invoke()
     }
 
-    /** 서비스 중지 안내창 제목을 연속 10번 탭하면 앱 프로세스가 끝날 때까지 그 중지 안내를 건너뛴다(저장 안 함). 정회원 인증 창에는 적용하지 않는다. */
+    // 중지 안내는 매일 처음 켤 때 뜨고, 제목을 눌러 닫으면 그날 자정(한국 시간)까지 다시 뜨지 않는다.
+    // 앱이 완전히 꺼졌는지에 따라 달라지지 않게(노래방은 화면을 닫아도 뒤에 남을 수 있다) 닫은 날짜를 저장해 두고 비교한다.
+    private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences("cafegate", android.content.Context.MODE_PRIVATE)
+
+    internal fun dayKey(ms: Long): String =
+        SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Seoul") }.format(ms)
+
+    private fun pauseClosedDay(ctx: android.content.Context): String? = prefs(ctx).getString("pause_closed_day", null)
+    private fun pauseClosedToday(ctx: android.content.Context) = pauseClosedDay(ctx) == dayKey(System.currentTimeMillis())
+
+    /** 서비스 중지 안내창 제목을 연속으로 [BYPASS_TAPS]번 탭하면 오늘은 그 안내를 건너뛴다. 정회원 인증 창에는 적용하지 않는다. */
     private fun armBypass(dlg: AlertDialog) {
         val title = dlg.findViewById<View>(androidx.appcompat.R.id.topPanel)
             ?: dlg.findViewById<TextView>(androidx.appcompat.R.id.alertTitle) ?: return
@@ -97,11 +107,11 @@ object CafeGate {
             last = now
             toast?.cancel()
             toast = null
-            if (taps in 3..9) {
-                toast = android.widget.Toast.makeText(dlg.context, "$taps / 10", android.widget.Toast.LENGTH_SHORT).also { it.show() }
+            if (taps in 2 until BYPASS_TAPS) {
+                toast = android.widget.Toast.makeText(dlg.context, "$taps / $BYPASS_TAPS", android.widget.Toast.LENGTH_SHORT).also { it.show() }
             }
-            if (taps >= 10) {
-                pauseBypass = true
+            if (taps >= BYPASS_TAPS) {
+                prefs(dlg.context).edit().putString("pause_closed_day", dayKey(System.currentTimeMillis())).apply()
                 proceed()
                 dlg.dismiss()
                 blockDlg = null
@@ -120,7 +130,10 @@ object CafeGate {
     /** 앱이 오래 켜져 있는 차량 특성상, 돌아올 때 마지막 확인이 오래됐으면 다시 확인한다. */
     fun onResume(act: AppCompatActivity) {
         if (!enabled) return
-        if (System.currentTimeMillis() - lastCheckAt < RECHECK_MS && blockDlg == null) return
+        // 전날 닫아 둔 채로 자정을 넘겼으면 돌아올 때 다시 확인한다.
+        val today = dayKey(System.currentTimeMillis())
+        val dayPassed = pauseClosedDay(act).let { it != null && it != today } && dayKey(lastCheckAt) != today
+        if (System.currentTimeMillis() - lastCheckAt < RECHECK_MS && blockDlg == null && !dayPassed) return
         ensureConsent(act) { check(act) }
     }
 
@@ -177,7 +190,7 @@ object CafeGate {
         val st = CafeAuthSync.checkGate(ctx)
         if (st.pass) return null
         // 서비스 중지는 인증을 마친 사람에게도 온다 — 인증하라고 말하면 틀린 안내가 된다.
-        if (st.paused) return if (pauseBypass) null else st.pauseBody.ifEmpty { "이용을 잠시 멈췄어요" }
+        if (st.paused) return if (pauseClosedToday(ctx)) null else st.pauseBody.ifEmpty { "이용을 잠시 멈췄어요" }
         return if (st.enforceAt != 0L && System.currentTimeMillis() >= st.enforceAt) "정회원 인증이 필요합니다" else null
     }
 
@@ -200,7 +213,7 @@ object CafeGate {
                 if (!st.paused && pausedDlg != null) { pausedDlg.close(); if (blockDlg === pausedDlg) blockDlg = null; pausedDlg = null }
                 when {
                     st.pass -> { blockDlg.close(); blockDlg = null; proceed() }
-                    st.paused -> if (!pauseBypass) showPaused(act, st.pauseTitle, st.pauseBody) else proceed()
+                    st.paused -> if (!pauseClosedToday(act)) showPaused(act, st.pauseTitle, st.pauseBody) else proceed()
                     st.enforceAt != 0L && now >= st.enforceAt -> showBlock(act)
                     else -> if (!graceShown) { graceShown = true; showGrace(act, st.enforceAt) } else proceed()
                 }
@@ -440,7 +453,7 @@ object CafeGate {
                     Toast.makeText(act, "정회원 확인이 끝났어요", Toast.LENGTH_SHORT).show()
                     onPass()
                 } else if (st.paused) {
-                    if (pauseBypass) proceed()
+                    if (pauseClosedToday(act)) proceed()
                     else if (pausedDlg.shownOn(act)) Toast.makeText(act, "아직 멈춰 있어요", Toast.LENGTH_SHORT).show()
                     else showPaused(act, st.pauseTitle, st.pauseBody)
                 } else {

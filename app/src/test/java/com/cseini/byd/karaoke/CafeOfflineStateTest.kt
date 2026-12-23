@@ -45,4 +45,10 @@ class CafeOfflineStateTest {
         assertTrue(state(false, null, enforceAt = 0L).pass)
         assertFalse(state(false, "paused").paused)
     }
+
+    @Test fun 중지_안내를_닫은_날은_한국_자정에_바뀐다() {
+        val beforeMidnight = 1_798_037_999_000L   // 2026-12-23 23:59:59 KST
+        assertEquals("20261223", CafeGate.dayKey(beforeMidnight))
+        assertEquals("20261224", CafeGate.dayKey(beforeMidnight + 1000))
+    }
 }
