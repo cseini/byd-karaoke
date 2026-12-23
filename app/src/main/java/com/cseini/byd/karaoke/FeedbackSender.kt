@@ -20,7 +20,7 @@ import java.net.URL
 object FeedbackSender {
     private const val ENDPOINT = "https://byd.cseini.co.kr/feedback"
 
-    fun send(ctx: Context, category: String, message: String, attachLog: Boolean, onDone: (Boolean) -> Unit) {
+    fun send(ctx: Context, category: String, message: String, attachLog: Boolean, withNick: Boolean = false, onDone: (Boolean) -> Unit) {
         val app = ctx.applicationContext
         val body = JSONObject()
             .put("app", "karaoke")
@@ -31,6 +31,7 @@ object FeedbackSender {
             .put("category", category)
             .put("message", message)
         if (attachLog) body.put("applog", applog(app))
+        if (withNick) CafeAuthSync.addNickConsent(app, body)
         val payload = body.toString()
         val handler = android.os.Handler(app.mainLooper)
         Thread {

@@ -172,6 +172,26 @@ object CafeAuthSync {
     /** 단톡방 안내를 받을 수 있는 상태(인증 확인 때 원문 비밀값을 보관한 경우). 이전 버전에서 인증한 사람은 없다. */
     fun hasChatToken(ctx: Context): Boolean = !p(ctx).getString("tok", "").isNullOrEmpty()
 
+    // ── 의견 보내기의 닉네임 저장 동의 ──
+    // 의견 화면에서 따로 체크한 사람만. 고른 값은 기억하고 언제든 바꿀 수 있으며, 카페 동의를 철회하면(clearAuth) 함께 지워진다.
+    private const val FEEDBACK_NICK_V = "fb-nick-1"
+
+    /** 카페 인증을 마친 기기에서만 체크 항목을 보인다. */
+    fun canShareNick(ctx: Context): Boolean = isVerified(ctx) && hasChatToken(ctx)
+
+    fun nickShared(ctx: Context): Boolean = canShareNick(ctx) && p(ctx).getLong("fb_nick_at", 0) > 0
+
+    fun setNickShared(ctx: Context, on: Boolean) {
+        p(ctx).edit().apply { if (on) putLong("fb_nick_at", System.currentTimeMillis()) else remove("fb_nick_at") }.apply()
+    }
+
+    /** 동의한 경우에만 인증 해시와 동의 기록을 싣는다. 닉네임 글자는 보내지 않는다(서버가 카페 명부에서 찾는다). */
+    fun addNickConsent(ctx: Context, body: JSONObject) {
+        if (!nickShared(ctx)) return
+        body.put("th", sha256hex(p(ctx).getString("tok", "") ?: ""))
+            .put("nickConsent", JSONObject().put("v", FEEDBACK_NICK_V).put("at", p(ctx).getLong("fb_nick_at", 0)))
+    }
+
     /** 동의 철회(2026-12-20) — 로컬 인증 상태를 전부 지워 재인증이 필요하게 한다. */
     fun clearAuth(ctx: Context) {
         p(ctx).edit().clear().apply()

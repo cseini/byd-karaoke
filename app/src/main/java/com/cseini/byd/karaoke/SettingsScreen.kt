@@ -876,6 +876,13 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
         val message = view.findViewById<EditText>(R.id.fb_message)
         val withLog = view.findViewById<CheckBox>(R.id.fb_with_log)
         val status = view.findViewById<TextView>(R.id.fb_status)
+        if (CafeAuthSync.canShareNick(activity)) {
+            view.findViewById<View>(R.id.fb_nick_box).visibility = View.VISIBLE
+            view.findViewById<CheckBox>(R.id.fb_nick).apply {
+                isChecked = CafeAuthSync.nickShared(activity)
+                setOnCheckedChangeListener { _, on -> CafeAuthSync.setNickShared(activity, on) }
+            }
+        }
         val dialog = androidx.appcompat.app.AlertDialog.Builder(activity)
             .setView(view)
             .setPositiveButton("보내기", null)   // 아래에서 직접 제어(전송 중 닫히지 않게)
@@ -890,7 +897,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
                     ?.text?.toString() ?: "기타"
                 send.isEnabled = false
                 status.text = "보내는 중…"
-                FeedbackSender.send(activity, category, text, withLog.isChecked) { ok ->
+                FeedbackSender.send(activity, category, text, withLog.isChecked, withNick = true) { ok ->
                     if (ok) {
                         Toast.makeText(activity, "의견을 보냈습니다. 감사합니다!", Toast.LENGTH_SHORT).show()
                         dialog.dismiss()
