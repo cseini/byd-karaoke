@@ -14,7 +14,8 @@ VERSION=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
 CODE=$(sed -n 's/.*versionCode = \([0-9]*\)/\1/p' app/build.gradle.kts)
 
 SRC="app/build/outputs/apk/prod/debug/app-prod-debug.apk"
-./gradlew :app:assembleProdDebug
+# 윈도우에서 만들어 맥에서 서명한 APK 를 쓸 때(~/.claude/scripts/win-sign.sh)는 이미 SRC 에 들어 있으므로 다시 빌드하지 않는다.
+[ -n "${PREBUILT:-}" ] || ./gradlew :app:assembleProdDebug
 
 # 방금 빌드로 갱신된 파일인지 확인 — 2026-09 사고: 플레이버 도입 후에도 옛 경로(apk/debug/app-debug.apk)를
 # 계속 복사해 v3.54~v7.21 수개월간 실제로는 v1.1 APK 를 재업로드했다. 다시는 안 속게 mtime + versionCode 둘 다 검증.
