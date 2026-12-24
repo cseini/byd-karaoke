@@ -2,25 +2,66 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Theme.Karaoke" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/tj_pink</item>
-        <item name="colorOnPrimary">@color/tj_text_primary</item>
-        <item name="colorSecondary">@color/tj_cyan</item>
-        <item name="colorOnSecondary">@color/tj_bg_deep</item>
-        <item name="colorSurface">@color/tj_panel</item>
-        <item name="colorOnSurface">@color/tj_text_primary</item>
-        <item name="colorSurfaceVariant">@color/tj_panel_light</item>
-        <item name="android:windowBackground">@color/tj_bg</item>
-        <item name="android:statusBarColor">@color/tj_bg_deep</item>
-        <item name="android:navigationBarColor">@color/tj_bg_deep</item>
-        <item name="android:textColorPrimary">@color/tj_text_primary</item>
-        <item name="android:textColorSecondary">@color/tj_text_secondary</item>
-        <item name="android:textColorHint">@color/tj_text_hint</item>
+        <!-- 화면 색 묶음 — 계절 테마(themes_season.xml)가 필요한 것만 덮어쓴다. 색은 항상 ?attr/ 로 쓴다. -->
+        <item name="tj_bg">@color/tj_bg</item>
+        <item name="tj_bg_deep">@color/tj_bg_deep</item>
+        <item name="tj_panel">@color/tj_panel</item>
+        <item name="tj_panel_light">@color/tj_panel_light</item>
+        <item name="tj_divider">@color/tj_divider</item>
+        <item name="tj_pink">@color/tj_pink</item>
+        <item name="tj_pink_dark">@color/tj_pink_dark</item>
+        <item name="tj_cyan">@color/tj_cyan</item>
+        <item name="tj_gold">@color/tj_gold</item>
+        <item name="tj_gold_deep">@color/tj_gold_deep</item>
+        <item name="tj_silver">@color/tj_silver</item>
+        <item name="tj_bronze">@color/tj_bronze</item>
+        <item name="tj_red">@color/tj_red</item>
+        <item name="tj_orange">@color/tj_orange</item>
+        <item name="tj_blue">@color/tj_blue</item>
+        <item name="tj_green">@color/tj_green</item>
+        <item name="glass_card">@color/glass_card</item>
+        <item name="glass_stroke">@color/glass_stroke</item>
+        <item name="tj_text_primary">@color/tj_text_primary</item>
+        <item name="tj_text_secondary">@color/tj_text_secondary</item>
+        <item name="tj_text_hint">@color/tj_text_hint</item>
+        <item name="nav_selected">@color/nav_selected</item>
+        <item name="tile_bg">@color/tile_bg</item>
+        <item name="tile_stroke">@color/tile_stroke</item>
+        <item name="tile_danger">@color/tile_danger</item>
+        <item name="bg_start">@color/bg_start</item>
+        <item name="bg_center">@color/bg_center</item>
+        <item name="bg_end">@color/bg_end</item>
+        <item name="on_accent">@color/on_accent</item>
+        <item name="gold_soft">@color/gold_soft</item>
+        <item name="nav_bg">@color/nav_bg</item>
+        <item name="glass_solid">@color/glass_solid</item>
+        <item name="colorPrimary">?attr/tj_pink</item>
+        <item name="colorOnPrimary">?attr/tj_text_primary</item>
+        <item name="colorSecondary">?attr/tj_cyan</item>
+        <item name="colorOnSecondary">?attr/tj_bg_deep</item>
+        <item name="colorSurface">?attr/tj_panel</item>
+        <item name="colorOnSurface">?attr/tj_text_primary</item>
+        <item name="colorSurfaceVariant">?attr/tj_panel_light</item>
+        <item name="android:windowBackground">?attr/tj_bg</item>
+        <item name="android:statusBarColor">?attr/tj_bg_deep</item>
+        <item name="android:navigationBarColor">?attr/tj_bg_deep</item>
+        <item name="android:textColorPrimary">?attr/tj_text_primary</item>
+        <item name="android:textColorSecondary">?attr/tj_text_secondary</item>
+        <item name="android:textColorHint">?attr/tj_text_hint</item>
         <item name="materialButtonStyle">@style/Widget.Karaoke.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.Karaoke.Button.Outlined</item>
         <item name="editTextStyle">@style/Widget.Karaoke.EditText</item>
         <item name="android:editTextStyle" tools:targetApi="21">@style/Widget.Karaoke.EditText</item>
         <item name="seekBarStyle">@style/Widget.Karaoke.SeekBar</item>
         <item name="android:seekBarStyle">@style/Widget.Karaoke.SeekBar</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Karaoke.Dialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.Karaoke.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Karaoke.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="colorAccent">?attr/tj_orange</item>
+        <item name="colorPrimary">?attr/tj_orange</item>
     </style>
 
     <!-- 차량 터치스크린용: 큰 손잡이(34dp) + 두꺼운 트랙 + 상하 패딩으로 터치 영역 확대 -->
@@ -34,32 +75,139 @@
         <item name="android:paddingEnd">20dp</item>
         <item name="android:thumbOffset">10dp</item>
         <item name="android:splitTrack">false</item>
-        <item name="android:progressTint">@color/tj_pink</item>
-        <item name="android:progressBackgroundTint">@color/tj_panel_light</item>
+        <item name="android:progressTint">?attr/tj_pink</item>
+        <item name="android:progressBackgroundTint">?attr/tj_panel_light</item>
     </style>
 
     <style name="Widget.Karaoke.Button" parent="Widget.Material3.Button">
         <item name="cornerRadius">20dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
-        <item name="backgroundTint">@color/tj_pink</item>
-        <item name="android:textColor">@color/tj_text_primary</item>
+        <item name="backgroundTint">?attr/tj_pink</item>
+        <item name="android:textColor">?attr/on_accent</item>
     </style>
 
     <style name="Widget.Karaoke.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="cornerRadius">20dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
-        <item name="strokeColor">@color/tj_divider</item>
-        <item name="android:textColor">@color/tj_text_secondary</item>
+        <item name="strokeColor">?attr/tj_divider</item>
+        <item name="android:textColor">?attr/tj_text_secondary</item>
     </style>
 
     <style name="Widget.Karaoke.EditText" parent="Widget.AppCompat.EditText">
         <item name="android:background">@drawable/bg_search_field</item>
-        <item name="android:textColor">@color/tj_text_primary</item>
-        <item name="android:textColorHint">@color/tj_text_hint</item>
+        <item name="android:textColor">?attr/tj_text_primary</item>
+        <item name="android:textColorHint">?attr/tj_text_hint</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
     </style>
 
+    <!-- 큼직한 네모 단추 — TileGrid 안에서 쓴다(크기는 격자가 정한다). -->
+    <style name="Widget.Karaoke.Tile" parent="Widget.Material3.Button">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">?attr/tile_bg</item>
+        <item name="strokeColor">?attr/tile_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">?attr/tj_text_primary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="Widget.Karaoke.Tile.Accent">
+        <item name="backgroundTint">?attr/tj_pink</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:textColor">?attr/on_accent</item>
+    </style>
+
+    <style name="Widget.Karaoke.NavItem" parent="Widget.Karaoke.Tile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tj_text_secondary</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">25dp</item>
+        <item name="iconTint">?attr/tj_text_secondary</item>
+    </style>
+
+    <!-- 키·속도 가감 단추 -->
+    <style name="Widget.Karaoke.Step" parent="Widget.Karaoke.Tile">
+        <item name="android:layout_width">46dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="cornerRadius">11dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <!-- 설정의 켜고 끄기 — 체크박스 그대로지만 오른쪽 스위치 모양으로 보인다. -->
+    <style name="Widget.Karaoke.Check" parent="Widget.AppCompat.CompoundButton.CheckBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:drawableEnd">@drawable/switch_check</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/tj_text_primary</item>
+    </style>
+
+    <!-- 하나만 고르는 항목 — 네모 칸을 채워 고른 것이 보이게. -->
+    <style name="Widget.Karaoke.Segment" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/segment_bg</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/segment_text</item>
+    </style>
+
+    <style name="Widget.Karaoke.Category" parent="Widget.Karaoke.Segment">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_margin">2dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@drawable/category_bg</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/category_text</item>
+    </style>
+
+    <style name="Widget.Karaoke.SectionTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/tj_gold</item>
+    </style>
 </resources>

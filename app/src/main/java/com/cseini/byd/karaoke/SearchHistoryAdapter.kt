@@ -6,6 +6,7 @@
 
 package com.cseini.byd.karaoke
 
+import com.cseini.byd.karaoke.ui.themeColor
 import android.content.Context
 import android.view.Gravity
 import android.view.View
@@ -60,17 +61,17 @@ class SearchHistoryAdapter(private val ctx: Context) :
         val tv = TextView(ctx).apply {
             text = if (item == CLEAR_ALL) "최근 검색어 모두 지우기" else item
             textSize = 16f
-            setTextColor(ctx.getColor(if (item == CLEAR_ALL) R.color.tj_text_hint else R.color.tj_text_primary))
+            setTextColor(ctx.themeColor(if (item == CLEAR_ALL) R.attr.tj_text_hint else R.attr.tj_text_primary))
         }
         row.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (item != CLEAR_ALL) {
             row.addView(TextView(ctx).apply {
-                text = "↖"; textSize = 18f; setTextColor(ctx.getColor(R.color.tj_text_secondary))
+                text = "↖"; textSize = 18f; setTextColor(ctx.themeColor(R.attr.tj_text_secondary))
                 gravity = Gravity.CENTER; pad(this, 14, 10)
                 setOnClickListener { onFill?.invoke(item) }
             })
             row.addView(TextView(ctx).apply {
-                text = "✕"; textSize = 16f; setTextColor(ctx.getColor(R.color.tj_text_hint))
+                text = "✕"; textSize = 16f; setTextColor(ctx.themeColor(R.attr.tj_text_hint))
                 gravity = Gravity.CENTER; pad(this, 14, 10)
                 setOnClickListener {
                     SearchHistoryStore.remove(ctx, item)

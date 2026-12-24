@@ -1,88 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.cseini.byd.karaoke.ui.NavShell xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@drawable/app_bg_gradient"
-    android:padding="12dp">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="🎵 녹음함"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="@color/tj_gold"
-            android:shadowColor="@color/tj_gold_deep"
-            android:shadowRadius="12" />
-
-        <Button
-            android:id="@+id/btn_back"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="닫기" />
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/divider_gradient" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingTop="8dp">
-
-        <Button
-            android:id="@+id/btn_select_all"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="전체 선택" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <Button
-            android:id="@+id/btn_delete_selected"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:enabled="false"
-            app:backgroundTint="@color/tj_red"
-            android:text="선택 삭제" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/empty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingTop="24dp"
-        android:gravity="center"
-        android:textSize="14sp"
-        android:textColor="@color/tj_text_secondary"
-        android:visibility="gone"
-        android:text="아직 녹음이 없습니다.\n노래를 부르면 자동으로 저장돼요." />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recordings"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingTop="12dp" />
+    android:background="@drawable/app_bg_gradient">
 
     <include android:id="@+id/navbar" layout="@layout/include_navbar" />
-</LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp">
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginEnd="38dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="녹음함"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="?attr/tj_text_primary" />
+
+            <Button
+                android:id="@+id/btn_back"
+                style="@style/Widget.Karaoke.Tile"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:minWidth="80dp"
+                android:text="닫기" />
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="8dp">
+
+            <Button
+                android:id="@+id/btn_select_all"
+                style="@style/Widget.Karaoke.Tile"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:minWidth="80dp"
+                android:text="전체 선택" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/btn_delete_selected"
+                style="@style/Widget.Karaoke.Tile"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:minWidth="80dp"
+                android:enabled="false"
+                android:textColor="?attr/tile_danger"
+                android:text="선택 삭제" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="24dp"
+            android:gravity="center"
+            android:textSize="14sp"
+            android:textColor="?attr/tj_text_secondary"
+            android:visibility="gone"
+            android:text="아직 녹음이 없습니다.\n노래를 부르면 자동으로 저장돼요." />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recordings"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:paddingTop="12dp" />
+    </LinearLayout>
+</com.cseini.byd.karaoke.ui.NavShell>

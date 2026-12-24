@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 랭킹 한 줄 — 누르면 부르기, 점수를 누르면 심사평. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginBottom="6dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/tile_row_bg"
+    android:paddingStart="14dp">
+
+    <TextView
+        android:id="@+id/row_rank"
+        android:layout_width="30dp"
+        android:layout_height="wrap_content"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:textColor="?attr/tj_gold" />
+
+    <TextView
+        android:id="@+id/row_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="?attr/tj_text_primary" />
+
+    <TextView
+        android:id="@+id/tile_score"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:minWidth="64dp"
+        android:paddingHorizontal="10dp"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="?attr/tj_gold" />
+</LinearLayout>

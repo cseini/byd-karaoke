@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:background="@color/tj_bg"
+    android:background="?attr/tj_bg"
     android:padding="20dp">
 
     <TextView
@@ -13,7 +13,7 @@
         android:text="📱 폰으로 키 입력"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/tj_cyan" />
+        android:textColor="?attr/tj_cyan" />
 
     <TextView
         android:layout_width="match_parent"
@@ -22,7 +22,7 @@
         android:paddingBottom="12dp"
         android:gravity="center"
         android:textSize="13sp"
-        android:textColor="@color/tj_text_secondary"
+        android:textColor="?attr/tj_text_secondary"
         android:text="차와 폰을 같은 네트워크(핫스팟/WiFi)에 두고\n아래 QR을 폰 카메라로 찍으면\n폰에서 Gemini 키(최대 3개)를 붙여넣어 보낼 수 있어요." />
 
     <ImageView
@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:paddingTop="10dp"
         android:textSize="14sp"
-        android:textColor="@color/tj_gold"
+        android:textColor="?attr/tj_gold"
         android:fontFamily="monospace"
         android:textIsSelectable="true" />
 
@@ -50,6 +50,6 @@
         android:paddingTop="8dp"
         android:gravity="center"
         android:textSize="13sp"
-        android:textColor="@color/tj_text_hint"
+        android:textColor="?attr/tj_text_hint"
         android:text="폰에서 전송하면 여기 자동으로 반영됩니다." />
 </LinearLayout>

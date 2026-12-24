@@ -105,6 +105,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getFloat("float_toolbar_y", 0.82f)
         set(v) = prefs.edit().putFloat("float_toolbar_y", v).apply()
 
+    /** 화면 테마: "auto"=날짜에 맞춰 자동, 아니면 [com.cseini.byd.karaoke.ui.Season] 의 id. */
+    var season: String
+        get() = prefs.getString("season_theme", null) ?: com.cseini.byd.karaoke.ui.Season.AUTO
+        set(v) = prefs.edit().putString("season_theme", v).apply()
+
     /** 와이파이(핫스팟)에서만 업데이트 내려받기. 기본 꺼짐(운영자 2026-12-24). */
     var updateWifiOnly: Boolean
         get() = prefs.getBoolean("update_wifi_only", false)

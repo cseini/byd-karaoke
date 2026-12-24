@@ -11,10 +11,10 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import androidx.core.view.doOnNextLayout
 import android.widget.FrameLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -22,8 +22,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.cseini.byd.karaoke.audio.MixRecorder
 import com.cseini.byd.karaoke.data.PlayHistoryStore
 import com.cseini.byd.karaoke.data.QueueItem
@@ -95,7 +93,7 @@ class EmbeddedPlayer(
     private val floatKeyVal: TextView = activity.findViewById(R.id.embed_float_key_val)
     private val floatSpeedVal: TextView = activity.findViewById(R.id.embed_float_speed_val)
     private val floatStopBtn: Button = activity.findViewById(R.id.embed_float_stop)
-    private val queueSide: View = activity.findViewById(R.id.embed_queue_side)
+    private val shell: com.cseini.byd.karaoke.ui.PlayerShell = activity.findViewById(R.id.embed_shell)
     private val nextBanner: TextView = activity.findViewById(R.id.embed_next_banner)
     private val keyVal: TextView = activity.findViewById(R.id.embed_key_val)
     private val speedVal: TextView = activity.findViewById(R.id.embed_speed_val)
@@ -135,11 +133,6 @@ class EmbeddedPlayer(
     private val recordingOn get() = settings.recordingEnabled && !settings.generalYoutube
     private val scoringOn get() = settings.scoringEnabled && !settings.generalYoutube
 
-    private val queueAdapter = EmbedQueueAdapter(
-        onPlay = { playReserved(it) },
-        onDelete = { queue.removeByVideoId(it.videoId); refreshQueueSide() },
-    )
-
     val isShowing: Boolean get() = overlay.visibility == View.VISIBLE
 
     // 영상 탭(한 번) → 전체화면 토글(진입/해제).
@@ -152,10 +145,6 @@ class EmbeddedPlayer(
     )
 
     init {
-        activity.findViewById<RecyclerView>(R.id.embed_queue_list).apply {
-            layoutManager = LinearLayoutManager(activity)
-            adapter = queueAdapter
-        }
         stopBtn.setOnClickListener { stopSong() }
         retryBtn.setOnClickListener { currentVideoId.takeIf { it.isNotBlank() }?.let { load(it, titleView.text.toString()) } }
         replayBtn.setOnClickListener { startReplay() }
@@ -188,6 +177,7 @@ class EmbeddedPlayer(
         activity.findViewById<Button>(R.id.embed_float_speed_up).setOnClickListener { changeSpeed(+0.05f) }
         floatStopBtn.setOnClickListener { stopSong() }
         setupFloatToolbarDrag()
+        arrange()
         fullscreenBtn.setOnClickListener { toggleFullscreen() }
         showControlsBtn.setOnClickListener { showControlsAnimated() }
         hideControlsBtn.setOnClickListener { ui.removeCallbacks(autoHideRunnable); hideControlsAnimated() }
@@ -672,14 +662,11 @@ class EmbeddedPlayer(
 
     // ── 예약 목록(옆) 갱신 ──
     private val queuePoll = object : Runnable {
-        override fun run() { refreshQueueSide(); ui.postDelayed(this, 5000) }
+        override fun run() { refreshNextBanner(); ui.postDelayed(this, 5000) }
     }
 
-    private var queueSideBound = false
-
-    private fun refreshQueueSide() {
-        // 재생 화면 예약은 상단 '다음곡' 배너로 흐르게 한다(전체화면에서도 유지 — 옆 목록은 안 쓴다).
-        queueSide.visibility = View.GONE
+    private fun refreshNextBanner() {
+        // 재생 화면 예약은 상단 '다음곡' 배너로 흐르게 한다(전체화면에서도 유지).
         queue.reload()
         val items = queue.all()
         if (items.isEmpty()) {
@@ -713,8 +700,12 @@ class EmbeddedPlayer(
     private fun hideControlsAnimated() {
         if (fullscreen || controlsHidden || bottom.visibility != View.VISIBLE) return
         controlsHidden = true
-        bottom.animate().translationY(bottom.height.toFloat()).setDuration(220)
-            .withEndAction { bottom.visibility = View.GONE; bottom.translationY = 0f }.start()
+        val side = shell.panelOnSide
+        bottom.animate()
+            .translationX(if (side) bottom.width.toFloat() else 0f)
+            .translationY(if (side) 0f else bottom.height.toFloat())
+            .setDuration(220)
+            .withEndAction { bottom.visibility = View.GONE; bottom.translationX = 0f; bottom.translationY = 0f }.start()
         showControlsBtn.visibility = View.VISIBLE
     }
 
@@ -723,9 +714,9 @@ class EmbeddedPlayer(
         controlsHidden = false
         showControlsBtn.visibility = View.GONE
         if (bottom.visibility != View.VISIBLE) {
-            bottom.translationY = bottom.height.toFloat()
+            if (shell.panelOnSide) bottom.translationX = bottom.width.toFloat() else bottom.translationY = bottom.height.toFloat()
             bottom.visibility = View.VISIBLE
-            bottom.animate().translationY(0f).setDuration(220).start()
+            bottom.animate().translationX(0f).translationY(0f).setDuration(220).start()
         }
         scheduleAutoHide()   // 토글이 켜져 있으면 다시 보인 시점부터 또 10초 뒤 숨김
     }
@@ -744,7 +735,7 @@ class EmbeddedPlayer(
         }
         moveIntroJumpTo(fullscreen)
         applySystemBars()
-        refreshQueueSide()
+        refreshNextBanner()
     }
 
     /** 간주점프 버튼을 전체화면 여부에 맞는 자리로 옮긴다(뷰 하나를 재사용 — 배지·펄스
@@ -757,11 +748,22 @@ class EmbeddedPlayer(
             )
             floatIntroSlot.addView(introJumpWrap)
         } else {
-            introJumpWrap.layoutParams = android.widget.LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f,
+            introJumpWrap.layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             )
             introJumpNormalParent.addView(introJumpWrap, introJumpNormalIndex.coerceAtMost(introJumpNormalParent.childCount))
         }
+    }
+
+    /** 창 모양이 바뀌면 부른다 — 좁은 창에서는 떠 있는 미니툴바를 두 줄로 접어 화면 밖으로 나가지 않게 한다. */
+    fun arrange() {
+        shell.requestLayout()
+        // 낮은 창에서도 점수 화면이 한눈에 들어오게.
+        scoreNum.textSize = if (com.cseini.byd.karaoke.ui.WindowShape.height(activity) < 650) 76f else 110f
+        (floatToolbar as android.widget.LinearLayout).orientation =
+            if (com.cseini.byd.karaoke.ui.WindowShape.width(activity) < 600) android.widget.LinearLayout.VERTICAL
+            else android.widget.LinearLayout.HORIZONTAL
+        if (fullscreen) floatToolbar.doOnNextLayout { applyFloatToolbarPosition() }
     }
 
     /** 저장된 비율 위치를 실제 픽셀 좌표로 변환해 플로팅 툴바에 적용(화면 크기 무관하게 동작). */
@@ -1032,7 +1034,6 @@ class EmbeddedPlayer(
         bottom.visibility = View.VISIBLE
         fullscreenBtn.visibility = View.VISIBLE
         fullscreenTap.visibility = View.GONE
-        queueSide.visibility = View.GONE
         val file = lastRecording
         if (file == null || !file.exists()) { statusView.text = "녹음 파일이 없습니다"; return }
         // 영상(음소거·가사)만 화면용으로, 소리는 저장된 믹스(MediaPlayer)로 재생.
@@ -1093,27 +1094,5 @@ class EmbeddedPlayer(
         if (!SecondScreenState.enabled) com.cseini.byd.karaoke.media.KeepAliveService.stop(activity)
         SecondScreenState.publishPlay(SecondScreenState.PlaySnap())   // 태블릿엔 idle 로
         onClose()
-    }
-}
-
-/** 임베드 예약 목록 어댑터(item_queue_side 재사용). */
-private class EmbedQueueAdapter(
-    val onPlay: (QueueItem) -> Unit,
-    val onDelete: (QueueItem) -> Unit,
-) : RecyclerView.Adapter<EmbedQueueAdapter.VH>() {
-    private val items = ArrayList<QueueItem>()
-    fun submit(list: List<QueueItem>) { items.clear(); items.addAll(list); notifyDataSetChanged() }
-    class VH(v: View) : RecyclerView.ViewHolder(v) {
-        val title: TextView = v.findViewById(R.id.q_title)
-        val delete: TextView = v.findViewById(R.id.q_delete)
-    }
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
-        VH(LayoutInflater.from(parent.context).inflate(R.layout.item_queue_side, parent, false))
-    override fun getItemCount() = items.size
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val item = items[position]
-        holder.title.text = "${position + 1}. ${item.title}"
-        holder.title.setOnClickListener { onPlay(item) }
-        holder.delete.setOnClickListener { onDelete(item) }
     }
 }

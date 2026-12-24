@@ -7,9 +7,9 @@
 package com.cseini.byd.karaoke
 
 import android.widget.Button
-import androidx.core.content.ContextCompat
+import com.cseini.byd.karaoke.ui.NavBarView
 
-/** 화면 하단 공용 네비게이션 바 배선. 현재 화면 버튼은 강조. */
+/** 공용 메뉴(홈·검색·녹음함·설정) 배선. 현재 화면 버튼은 강조. */
 object NavBar {
 
     /**
@@ -20,14 +20,20 @@ object NavBar {
     fun wireEmbedded(root: android.view.View, current: String, go: (String) -> Unit) {
         fun bindOne(id: Int, target: String) {
             val btn = root.findViewById<Button>(id) ?: return
-            if (target == current) btn.setTextColor(ContextCompat.getColor(root.context, R.color.tj_cyan))
             btn.setOnClickListener { if (target != current) go(target) }
         }
         // 홈은 이미 검색화면이어도(current=="search") 항상 눌려야 한다 — "어떤 상황에서든 검색
         // 대기 상태로" 리셋하는 버튼이라, "현재 화면과 같으면 무시"하는 bindOne 규칙을 안 따른다.
         root.findViewById<Button>(R.id.nav_home)?.setOnClickListener { go("home") }
-        bindOne(R.id.nav_search, "search")
+        // 홈에서 누르면 검색창을 열어 준다(호스트가 처리).
+        root.findViewById<Button>(R.id.nav_search)?.setOnClickListener { go("search") }
         bindOne(R.id.nav_recordings, "recordings")
         bindOne(R.id.nav_settings, "settings")
+        val selected = when (current) {
+            "recordings" -> R.id.nav_recordings
+            "settings" -> R.id.nav_settings
+            else -> R.id.nav_home
+        }
+        root.findViewById<NavBarView>(R.id.navbar).select(selected)
     }
 }

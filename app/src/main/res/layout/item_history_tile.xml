@@ -3,12 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
-    app:cardCornerRadius="18dp"
+    android:layout_margin="4dp"
+    app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
-    app:cardBackgroundColor="@color/glass_card"
-    app:strokeColor="@color/tj_pink"
-    app:strokeWidth="1.5dp">
+    app:cardBackgroundColor="?attr/glass_card"
+    app:strokeColor="?attr/tile_stroke"
+    app:strokeWidth="1dp">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="122dp"
             android:scaleType="centerCrop"
-            android:background="@color/tj_panel_light"
+            android:background="?attr/tj_panel_light"
             android:contentDescription="노래" />
 
         <TextView
@@ -33,6 +33,6 @@
             android:paddingVertical="3dp"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="@color/tj_bg_deep" />
+            android:textColor="?attr/tj_bg_deep" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

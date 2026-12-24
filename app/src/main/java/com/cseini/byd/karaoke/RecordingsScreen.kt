@@ -11,12 +11,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.cseini.byd.karaoke.ui.WindowShape
 import com.cseini.byd.karaoke.data.RecordingItem
 import com.cseini.byd.karaoke.data.RecordingStore
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +70,9 @@ class RecordingsScreen(private val root: View, private val host: ScreenHost) {
             empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         }
     }
+
+    /** 창 크기가 바뀌었다 — 줄 모양을 다시 잡는다. */
+    fun arrange() = adapter.notifyDataSetChanged()
 
     /** 화면을 떠날 때 공유 서버를 반드시 정리(임베드는 onDestroy 가 안 오므로 명시 호출). */
     fun destroy() {
@@ -198,7 +203,21 @@ private class RecordingAdapter(
 
     override fun getItemCount() = items.size
 
+    /** 좁은 창에서는 단추 세 개를 아랫줄로 내려 제목이 보이게 한다. */
+    private fun arrange(row: LinearLayout) {
+        val narrow = WindowShape.narrow(row.context)
+        val dp = row.resources.displayMetrics.density
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        row.orientation = if (narrow) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        row.findViewById<View>(R.id.rec_info).layoutParams =
+            if (narrow) LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, wrap) else LinearLayout.LayoutParams(0, wrap, 1f)
+        row.findViewById<View>(R.id.rec_buttons).layoutParams =
+            if (narrow) LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, wrap).apply { topMargin = (8 * dp).toInt() }
+            else LinearLayout.LayoutParams((264 * dp).toInt(), wrap)
+    }
+
     override fun onBindViewHolder(holder: VH, position: Int) {
+        arrange(holder.itemView as LinearLayout)
         val item = items[position]
         holder.title.text = item.title
         val scoreText = if (item.score >= 0) "🎯 ${item.score}점" else "채점 없음"

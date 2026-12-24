@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면 색 묶음 -->
+    <attr name="tj_bg" format="color" />
+    <attr name="tj_bg_deep" format="color" />
+    <attr name="tj_panel" format="color" />
+    <attr name="tj_panel_light" format="color" />
+    <attr name="tj_divider" format="color" />
+    <attr name="tj_pink" format="color" />
+    <attr name="tj_pink_dark" format="color" />
+    <attr name="tj_cyan" format="color" />
+    <attr name="tj_gold" format="color" />
+    <attr name="tj_gold_deep" format="color" />
+    <attr name="tj_silver" format="color" />
+    <attr name="tj_bronze" format="color" />
+    <attr name="tj_red" format="color" />
+    <attr name="tj_orange" format="color" />
+    <attr name="tj_blue" format="color" />
+    <attr name="tj_green" format="color" />
+    <attr name="glass_card" format="color" />
+    <attr name="glass_stroke" format="color" />
+    <attr name="tj_text_primary" format="color" />
+    <attr name="tj_text_secondary" format="color" />
+    <attr name="tj_text_hint" format="color" />
+    <attr name="nav_selected" format="color" />
+    <attr name="tile_bg" format="color" />
+    <attr name="tile_stroke" format="color" />
+    <attr name="tile_danger" format="color" />
+    <attr name="bg_start" format="color" />
+    <attr name="bg_center" format="color" />
+    <attr name="bg_end" format="color" />
+    <attr name="on_accent" format="color" />
+    <attr name="gold_soft" format="color" />
+    <attr name="nav_bg" format="color" />
+    <attr name="glass_solid" format="color" />
+
+    <declare-styleable name="TileGrid">
+        <attr name="tileColumns" format="integer" />
+        <attr name="tileHeight" format="dimension" />
+        <attr name="tileGap" format="dimension" />
+        <attr name="maxWidth" />
+    </declare-styleable>
+</resources>

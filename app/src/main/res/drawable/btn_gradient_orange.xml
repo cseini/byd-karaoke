@@ -4,5 +4,5 @@
     <gradient
         android:angle="135"
         android:startColor="#EC9A5C"
-        android:endColor="@color/tj_orange" />
+        android:endColor="?attr/tj_orange" />
 </shape>

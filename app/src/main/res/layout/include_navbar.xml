@@ -1,74 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 레퍼런스처럼 완전 투명 배경 + 아이콘들이 가운데 옹기종기. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 공용 메뉴. 왼쪽 세로줄인지 맨 아래 줄인지는 NavShell 이 창 모양을 보고 정한다. -->
+<com.cseini.byd.karaoke.ui.NavBarView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center"
-    android:layout_marginTop="6dp"
-    android:paddingVertical="4dp">
+    android:layout_height="match_parent">
 
     <Button
         android:id="@+id/nav_home"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="26dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:insetTop="2dp"
-        android:insetBottom="2dp"
-        android:lineSpacingExtra="2dp"
-        android:gravity="center"
-        android:textSize="15sp"
-        android:textColor="@color/tj_text_secondary"
-        android:text="🏠\n홈" />
+        style="@style/Widget.Karaoke.NavItem"
+        android:text="홈"
+        app:icon="@drawable/ic_nav_home" />
 
     <Button
         android:id="@+id/nav_search"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="26dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:insetTop="2dp"
-        android:insetBottom="2dp"
-        android:lineSpacingExtra="2dp"
-        android:gravity="center"
-        android:textSize="15sp"
-        android:textColor="@color/tj_text_secondary"
-        android:text="🔍\n검색" />
+        style="@style/Widget.Karaoke.NavItem"
+        android:text="검색"
+        app:icon="@drawable/ic_nav_search" />
 
     <Button
         android:id="@+id/nav_recordings"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="26dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:insetTop="2dp"
-        android:insetBottom="2dp"
-        android:lineSpacingExtra="2dp"
-        android:gravity="center"
-        android:textSize="15sp"
-        android:textColor="@color/tj_text_secondary"
-        android:text="🎵\n녹음함" />
+        style="@style/Widget.Karaoke.NavItem"
+        android:text="녹음함"
+        app:icon="@drawable/ic_nav_rec" />
 
     <Button
         android:id="@+id/nav_settings"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="26dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:insetTop="2dp"
-        android:insetBottom="2dp"
-        android:lineSpacingExtra="2dp"
-        android:gravity="center"
-        android:textSize="15sp"
-        android:textColor="@color/tj_text_secondary"
-        android:text="⚙️\n설정" />
-</LinearLayout>
+        style="@style/Widget.Karaoke.NavItem"
+        android:text="설정"
+        app:icon="@drawable/ic_nav_settings" />
+</com.cseini.byd.karaoke.ui.NavBarView>

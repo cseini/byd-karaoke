@@ -6,6 +6,7 @@
 
 package com.cseini.byd.karaoke
 
+import com.cseini.byd.karaoke.ui.themeColor
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -44,6 +45,9 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
 
     companion object {
         private const val DEFAULT_HINT = ""
+
+        /** 테마를 바꾸면 화면을 새로 만든다 — 보던 설정 화면으로 돌아오기 위한 표시. */
+        private var reopenSettings = false
     }
 
     // 재생·녹음함/랭킹/설정을 모두 이 화면 안에서(임베드) 처리해 차량 런처의 분할화면을 유지한다.
@@ -55,6 +59,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     // (09-26 실측, 피드백 #749). 한 번 만든 뷰를 재사용하고 시작 직후 메인 스레드에서 미리 인플레이트한다.
     // 액티비티가 재생성되면 캐시도 같이 사라지므로(인스턴스 필드) 옛 컨텍스트 뷰가 남을 일은 없다.
     private val screenViews = HashMap<Int, View>()
+    private lateinit var season: com.cseini.byd.karaoke.ui.Season
 
     private fun screenView(layout: Int): View {
         screenViews[layout]?.let { v -> (v.parent as? android.view.ViewGroup)?.removeView(v); return v }
@@ -79,6 +84,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     }
     // 설정 화면 인스턴스 — 뒤로가기 시 미저장 변경 저장 여부를 묻기 위해 참조를 들고 있는다.
     private var settingsScreen: SettingsScreen? = null
+    private var recordingsScreen: RecordingsScreen? = null
 
     // 화면을 닫되, 설정이면 미저장 변경 확인을 거친다(버튼·하드웨어·리모트 back 공통).
     private fun closeScreenChecked() {
@@ -96,7 +102,12 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     override fun onNavigate(target: String) {
         val go = {
             when (target) {
-                "search" -> closeScreen()
+                "search" -> {
+                    // 이미 홈이면 검색창을 열어 준다 — 다른 화면에서 왔으면 하던 검색 화면으로 돌아가기만 한다.
+                    val fromHome = !isScreenShowing
+                    closeScreen()
+                    if (fromHome) focusSearch()
+                }
                 // 🏠 홈 — 어떤 상황에서든(재생 중이어도) 순수 검색 대기 화면으로. 이미 검색화면이어도
                 // 항상 눌리도록 NavBar 쪽에서 "현재 화면과 같으면 무시" 처리를 건너뛴다.
                 "home" -> { embeddedPlayer?.close(); closeScreen(); resetToSearchHome() }
@@ -105,6 +116,15 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         }
         settingsScreen?.let { it.requestClose { go() } } ?: go()
     }
+
+    private fun focusSearch() {
+        searchInput.requestFocus()
+        getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            .showSoftInput(searchInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+    }
+
+    private fun highlightNav(id: Int) =
+        findViewById<View>(R.id.search_root).findViewById<com.cseini.byd.karaoke.ui.NavBarView>(R.id.navbar).select(id)
 
     /** 마이크 버튼 제스처 → 설정에서 매핑된 기능 실행. */
     private fun onMicButton(event: UsbMicButtons.Event) {
@@ -243,6 +263,11 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         syncPhysicalButtons()
     }
 
+    override fun onThemeChanged() {
+        reopenSettings = true
+        recreate()
+    }
+
     /** 설정 저장 즉시 반영 — 화면을 닫지 않아도 음성 버튼·물리버튼이 바로 적용된다. */
     override fun onSettingsSaved() {
         if (::settings.isInitialized) refreshVoiceUi()
@@ -278,7 +303,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
             lap(if (cached) "view(cached)" else "inflate")
             embedScreen.addView(v)
             when (which) {
-                "recordings" -> RecordingsScreen(v, this).also { it.refresh(); screenCleanup = { it.destroy() } }
+                "recordings" -> RecordingsScreen(v, this).also { it.refresh(); recordingsScreen = it; screenCleanup = { it.destroy(); recordingsScreen = null } }
                 "ranking" -> RankingScreen(v, this).refresh()
                 "settings" -> settingsScreen = SettingsScreen(v, this)
             }
@@ -358,7 +383,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         if (!::settings.isInitialized || !::results.isInitialized) return
         val general = settings.generalYoutube
         adapter.setGeneral(general)
-        results.layoutManager = if (general) GridLayoutManager(this, 2) else LinearLayoutManager(this)
+        results.layoutManager = if (general) GridLayoutManager(this, resultColumns()) else LinearLayoutManager(this)
         findViewById<View>(R.id.ranking_section).visibility = if (general) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.history_title).text = if (general) "최근 재생한 영상" else "최근 부른 노래"
     }
@@ -446,6 +471,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     private val rankingAdapter = HistoryAdapter(
         onPlay = { pickPlayOrReplay(it) },
         onScore = { showScoreReview(it) },
+        ranked = true,
     )
     private lateinit var rankingEmpty: TextView
 
@@ -514,8 +540,10 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         queue.reload()
         val items = queue.all()
         // 차량에선 스크롤 조작이 위험 → 플로팅엔 다음 6곡까지만, 총 개수는 제목에.
-        homeQueueAdapter.submit(items.take(6))
-        homeQueueTitle.text = if (items.size > 6) "🎫 예약된 곡 ${items.size} (다음 6곡)"
+        // 좁은 창에서는 홈을 다 가리지 않게 2곡까지만.
+        val shown = if (com.cseini.byd.karaoke.ui.WindowShape.narrow(this)) 2 else 6
+        homeQueueAdapter.submit(items.take(shown))
+        homeQueueTitle.text = if (items.size > shown) "🎫 예약된 곡 ${items.size} (다음 ${shown}곡)"
             else "🎫 예약된 곡 ${items.size}"
         val general = settings.generalYoutube
         homeQueueSection.visibility = if (items.isEmpty() || general) View.GONE else View.VISIBLE
@@ -523,6 +551,8 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        season = com.cseini.byd.karaoke.ui.Season.current(this)
+        if (season.style != 0) theme.applyStyle(season.style, true)
         super.onCreate(savedInstanceState)
         android.util.Log.d("NOTICE", com.cseini.byd.karaoke.Notice.TEXT)
         setContentView(R.layout.activity_main)
@@ -562,6 +592,8 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
 
         searchInput = findViewById(R.id.search_input)
         status = findViewById(R.id.status)
+        status.doAfterTextChanged { status.visibility = if (it.isNullOrBlank()) View.GONE else View.VISIBLE }
+        status.visibility = View.GONE
         historySection = findViewById(R.id.history_section)
         historyEmpty = findViewById(R.id.history_empty)
         voiceOverlay = findViewById(R.id.voice_overlay)
@@ -587,6 +619,21 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         }
         findViewById<RecyclerView>(R.id.history).adapter = historyAdapter
         rankingEmpty = findViewById(R.id.ranking_empty)
+        season.decor?.let { decor ->
+            for (id in intArrayOf(R.id.history_title, R.id.ranking_title)) findViewById<TextView>(id).apply {
+                val icon = getDrawable(decor.titleIcon)!!
+                val side = (24 * resources.displayMetrics.density).toInt()
+                icon.setBounds(0, 0, side * icon.intrinsicWidth / icon.intrinsicHeight, side)
+                setCompoundDrawablesRelative(icon, null, null, null)
+                compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
+                setShadowLayer(8f, 0f, 1f, 0xCC000000.toInt())
+            }
+            for (id in intArrayOf(R.id.status, R.id.history_empty, R.id.ranking_empty)) findViewById<TextView>(id).apply {
+                setTextColor(themeColor(R.attr.tj_text_primary))
+                setShadowLayer(8f, 0f, 1f, 0xCC000000.toInt())
+            }
+            findViewById<View>(R.id.search_bar).foreground = decor.searchFrame.drawable(this, 0)
+        }
         findViewById<RecyclerView>(R.id.ranking).adapter = rankingAdapter
         applyHomeSizing()
         homeQueueSection = findViewById(R.id.home_queue_section)
@@ -602,12 +649,8 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         embedScreen = findViewById(R.id.embed_screen)
         // 네비바(녹음함/랭킹/설정)는 Activity 대신 화면 안 오버레이로 전환 → 분할화면 유지.
         NavBar.wireEmbedded(window.decorView, "search") { onNavigate(it) }
-        // 상단 '예약' 버튼을 숨기고, 하단 구석 '🔗 연결' 하나로 [예약 서버 / 세컨드스크린] 묶기.
-        findViewById<Button>(R.id.btn_reserve_server)?.visibility = View.GONE
-        findViewById<Button>(R.id.btn_connect)?.apply {
-            visibility = View.VISIBLE
-            setOnClickListener { showConnectMenu() }
-        }
+        // [예약 서버 / 세컨드스크린]은 '폰·태블릿 연결' 하나로 묶는다.
+        findViewById<Button>(R.id.btn_connect).setOnClickListener { showConnectMenu() }
         connectStatus = findViewById(R.id.connect_status)
 
         val btnClear = findViewById<Button>(R.id.btn_clear)
@@ -624,7 +667,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         val recentAdapter = SearchHistoryAdapter(this)
         searchInput.setAdapter(recentAdapter)
         searchInput.threshold = 1000
-        searchInput.setDropDownBackgroundDrawable(android.graphics.drawable.ColorDrawable(getColor(R.color.tj_panel_light)))
+        searchInput.setDropDownBackgroundDrawable(android.graphics.drawable.ColorDrawable(themeColor(R.attr.tj_panel_light)))
         fun showRecentSearches() {
             if (searchInput.text.isNotEmpty()) return
             val recent = com.cseini.byd.karaoke.data.SearchHistoryStore.recent(this)
@@ -694,6 +737,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
                 if (savedInstanceState == null) ThirdPartyConsent.drivingWarning(this) {}
             }
         }
+        if (reopenSettings) { reopenSettings = false; showScreen("settings") }
         // 설정·녹음함 화면 레이아웃 미리 인플레이트(백그라운드) — 첫 열기 1.8초 지연 제거.
         prewarmScreens()
 
@@ -843,6 +887,10 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
 
     override fun onResume() {
         super.onResume()
+        // 켜 둔 채 계절 테마 기간이 바뀌었으면 쉬고 있을 때 갈아입는다.
+        if (com.cseini.byd.karaoke.ui.Season.current(this) != season && embeddedPlayer?.isShowing != true && !isScreenShowing &&
+            voiceOverlay.visibility != View.VISIBLE && autoplayOverlay.visibility != View.VISIBLE
+        ) { recreate(); return }
         CafeGate.onResume(this)
         // 설치 권한을 켜고 설정에서 돌아온 경우, 미뤄둔 업데이트 설치를 자동 재개
         UpdateManager.retryPendingInstall(this)
@@ -995,6 +1043,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     private fun showHistory() {
         results.visibility = View.GONE
         historySection.visibility = View.VISIBLE
+        highlightNav(R.id.nav_home)
         // 일반 유튜브 영상 모드: 랭킹·예약은 숨기고 '최근 재생한 영상'만 보여준다.
         val general = settings.generalYoutube
         findViewById<View>(R.id.ranking_section).visibility = if (general) View.GONE else View.VISIBLE
@@ -1021,6 +1070,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
     private fun showResults() {
         historySection.visibility = View.GONE
         results.visibility = View.VISIBLE
+        highlightNav(R.id.nav_search)
     }
 
     /** "🎵 차트" — 진짜 노래방 기기처럼 최신곡·장르별 인기차트 버튼으로 목록을 고른다. */
@@ -1082,7 +1132,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
                     // 검색(자동검색 포함)마다 매번 새로 할당하면 RecyclerView 가 통째로 재구성되며
                     // 레이아웃 재계산 중 포커스 있던 검색창의 키보드가 내려가는 경우가 있었다.
                     if (resultsLayoutGeneral != general) {
-                        results.layoutManager = if (general) GridLayoutManager(this@MainActivity, 2)
+                        results.layoutManager = if (general) GridLayoutManager(this@MainActivity, resultColumns())
                         else LinearLayoutManager(this@MainActivity)
                         resultsLayoutGeneral = general
                     }
@@ -1496,52 +1546,56 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         super.onConfigurationChanged(newConfig)
         CrashLog.event(this, "cfgChanged ${cfgSnapshot()}")
         applyHomeSizing()   // 가로/세로 전환 시 홈 카드·캐러셀 배치를 화면에 맞춰 다시 잡는다
+        settingsScreen?.arrange()
+        recordingsScreen?.arrange()
+        refreshHomeQueue()
+        embeddedPlayer?.arrange()
     }
 
+    /** 일반 유튜브 검색 결과 카드의 칸 수. */
+    private fun resultColumns() = (resources.configuration.screenWidthDp / 280).coerceIn(2, 4)
+
     /**
-     * 화면 방향·크기(dp)를 감지해 홈 캐러셀 배치를 조정한다.
-     *  - 가로(넓고 낮음): 최근곡·랭킹 둘 다 가로 캐러셀을 상하로 반씩(카드 작게).
-     *  - 세로(좁고 높음): 최근곡은 상단 가로 캐러셀, 랭킹은 2열 그리드로 아래를 채운다(다단).
-     * configChanges 로 액티비티가 회전에도 살아남으므로 layout-land/port 리소스가 안 바뀐다 → 코드로 잡는다.
+     * 홈 배치를 창 모양에 맞춘다. 넓으면 [검색·단추] 한 줄 + 최근곡 왼쪽·랭킹 오른쪽, 세로거나 좁으면 위에서 아래로.
+     * configChanges 로 액티비티가 크기 변경에도 살아남아 방향별 리소스가 다시 적용되지 않으므로 코드로 잡는다.
      */
     private fun applyHomeSizing() {
-        val cfg = resources.configuration
-        val wDp = cfg.screenWidthDp
-        val hDp = cfg.screenHeightDp
-        val portrait = hDp > wDp
-        val historyRv = findViewById<RecyclerView>(R.id.history)
-        val rankingRv = findViewById<RecyclerView>(R.id.ranking)
+        val shape = com.cseini.byd.karaoke.ui.WindowShape
+        val density = resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt()
+        val match = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        val wrap = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        val windowButton = px(38)   // 오른쪽 위 런처 창 단추 자리
+        val wDp = shape.width(this)
+        // 창이 넓어도 메뉴·랭킹을 뺀 검색줄이 짧으면 단추를 아랫줄로 내린다.
+        val oneLine = !shape.stacked(this) && wDp >= 700
+        val stacked = shape.stacked(this)
 
-        fun setFill(rv: RecyclerView, fill: Boolean) {
-            val lp = rv.layoutParams as android.widget.LinearLayout.LayoutParams
-            if (fill) { lp.height = 0; lp.weight = 1f }
-            else { lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT; lp.weight = 0f }
-            rv.layoutParams = lp
-        }
+        findViewById<android.widget.LinearLayout>(R.id.home_header).orientation =
+            if (oneLine) android.widget.LinearLayout.HORIZONTAL else android.widget.LinearLayout.VERTICAL
+        findViewById<View>(R.id.search_bar).layoutParams =
+            (if (oneLine) android.widget.LinearLayout.LayoutParams(0, px(50), 1f) else android.widget.LinearLayout.LayoutParams(match, px(50)))
+                .apply { if (!oneLine) marginEnd = windowButton }
+        findViewById<View>(R.id.home_actions).layoutParams =
+            (if (oneLine) android.widget.LinearLayout.LayoutParams(px(264), wrap) else android.widget.LinearLayout.LayoutParams(match, wrap))
+                .apply { if (oneLine) { marginStart = px(10); marginEnd = windowButton } else topMargin = px(8) }
 
-        if (portrait) {
-            // 최근곡: 상단 3열 그리드 다단으로 나머지 세로 공간을 채운다(카드 작게, 많이 보이게)
-            historyRv.layoutManager = GridLayoutManager(this, 3)
-            val cellW = (wDp - 32) / 3
-            historyAdapter.fixedWidthDp = 0           // 그리드 셀 폭(1/3) 따름
-            historyAdapter.fixedThumbHeightDp = cellW * 9 / 16
-            setFill(historyRv, true)
-            // 랭킹: 하단에도 같은 3열 그리드(최근곡과 동일 크기), 여러 줄로
-            rankingRv.layoutManager = GridLayoutManager(this, 3)
-            rankingAdapter.fixedWidthDp = 0
-            rankingAdapter.fixedThumbHeightDp = cellW * 9 / 16
-            setFill(rankingRv, true)
-        } else {
-            // 가로: 예전처럼 두 가로 캐러셀을 상하 반씩(카드 작게)
-            historyRv.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-            rankingRv.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-            historyAdapter.fixedWidthDp = 190; historyAdapter.fixedThumbHeightDp = 122
-            rankingAdapter.fixedWidthDp = 190; rankingAdapter.fixedThumbHeightDp = 122
-            setFill(historyRv, true)
-            setFill(rankingRv, true)
-        }
+        val rankingW = if (wDp < 900) 210 else 300
+        findViewById<android.widget.LinearLayout>(R.id.history_section).orientation =
+            if (stacked) android.widget.LinearLayout.VERTICAL else android.widget.LinearLayout.HORIZONTAL
+        findViewById<View>(R.id.recent_section).layoutParams =
+            if (stacked) android.widget.LinearLayout.LayoutParams(match, 0, 3f) else android.widget.LinearLayout.LayoutParams(0, match, 1f)
+        findViewById<View>(R.id.ranking_section).layoutParams =
+            if (stacked) android.widget.LinearLayout.LayoutParams(match, 0, 2f)
+            else android.widget.LinearLayout.LayoutParams(px(rankingW), match).apply { marginStart = px(14) }
+
+        val listW = wDp - 24 - if (stacked) 0 else (if (wDp < 900) 72 else 88) + rankingW + 14
+        val columns = if (shape.narrow(this)) 2 else (listW / 230).coerceIn(2, 5)
+        findViewById<RecyclerView>(R.id.history).layoutManager = GridLayoutManager(this, columns)
+        findViewById<RecyclerView>(R.id.ranking).layoutManager = LinearLayoutManager(this)
+        historyAdapter.thumbHeight = px((listW / columns - 8) * 9 / 16)
         historyAdapter.notifyDataSetChanged()
-        rankingAdapter.notifyDataSetChanged()
+        (results.layoutManager as? GridLayoutManager)?.spanCount = resultColumns()
     }
 
     /**

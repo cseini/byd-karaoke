@@ -6,6 +6,8 @@
 
 package com.cseini.byd.karaoke
 
+import com.cseini.byd.karaoke.ui.Season
+import com.cseini.byd.karaoke.ui.themeColor
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
@@ -36,6 +38,16 @@ private val MAP_FUNCTIONS = listOf(
     "stop" to "⏹ 노래 종료(채점)",
     "pause" to "⏯ 일시정지/재생",
     "panel" to "🎛 노래방 패널",
+)
+
+/** 왼쪽 항목 → 오른쪽에 보일 묶음(가로 화면). */
+private val SECTIONS = listOf(
+    R.id.cat_info to R.id.sec_info,
+    R.id.cat_voice to R.id.sec_voice,
+    R.id.cat_micbtn to R.id.sec_micbtn,
+    R.id.cat_play to R.id.sec_play,
+    R.id.cat_micsrc to R.id.sec_micsrc,
+    R.id.cat_record to R.id.sec_record,
 )
 
 /** 설정 화면(임베드 오버레이): 검색 방식·API 키·싱크·마이크·저장·수동 업데이트. */
@@ -238,10 +250,29 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
         cafeAuthBtn.setOnClickListener { onCafeAuthButton() }
         cafeChatBtn.setOnClickListener { onCafeChatButton() }
         root.findViewById<Button>(R.id.btn_privacy).setOnClickListener { onPrivacyButton() }
+        root.findViewById<Button>(R.id.btn_theme).setOnClickListener { pickTheme() }
         root.findViewById<Button>(R.id.btn_key_qr).setOnClickListener { showKeyQr() }
 
         NavBar.wireEmbedded(root, "settings") { host.onNavigate(it) }
         savedSignature = currentSignature()
+
+        val cats: RadioGroup = root.findViewById(R.id.settings_cats)
+        cats.setOnCheckedChangeListener { _, _ ->
+            arrange()
+            root.findViewById<View>(R.id.settings_scroll).scrollTo(0, 0)
+        }
+        if (cats.checkedRadioButtonId == View.NO_ID) cats.check(R.id.cat_info)
+        arrange()
+    }
+
+    /** 넓은 창은 왼쪽에서 고른 묶음 하나만, 세로거나 좁은 창은 모든 묶음을 위에서 아래로 보여 준다. */
+    fun arrange() {
+        val stacked = com.cseini.byd.karaoke.ui.WindowShape.stacked(activity)
+        root.findViewById<View>(R.id.settings_cats_box).visibility = if (stacked) View.GONE else View.VISIBLE
+        val picked = root.findViewById<RadioGroup>(R.id.settings_cats).checkedRadioButtonId
+        for ((cat, section) in SECTIONS) {
+            root.findViewById<View>(section).visibility = if (stacked || cat == picked) View.VISIBLE else View.GONE
+        }
     }
 
     /** 카페 정회원 인증(2026-10-19, 수정) — 코드 발급 후 인증 웹페이지를 브라우저로 열되, 앱도 직접 result를
@@ -338,6 +369,16 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
             .setNegativeButton("저장 안 함") { _, _ -> onClose() }
             .setNeutralButton("계속 편집", null)
             .show()
+    }
+
+    /** 화면 테마 고르기 — 고르면 바로 적용된다. 화면을 새로 만들기 때문에 저장 안 한 변경이 있으면 먼저 묻는다. */
+    private fun pickTheme() {
+        val choices = listOf(Triple(Season.AUTO, "계절 자동", "🗓")) + Season.entries.map { Triple(it.id, it.label, it.icon) }
+        tileMenu(activity, "화면 테마", choices.map { (id, label, icon) ->
+            Tile(icon, label, if (id == settings.season) "사용 중" else "") {
+                if (id != settings.season) requestClose { settings.season = id; host.onThemeChanged() }
+            }
+        }, "닫기")
     }
 
     private fun updateGainLabels() {
@@ -514,7 +555,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
     /** 차 노래방 마이크 서비스에 값을 직접 지정해 보는 시험 창 — 버튼 사다리(micevent)의 최저 단계보다 더 낮게 줄 수 있는지 확인용. */
     private fun showBydMicTest() {
         val ctx = activity
-        val primary = 0xFF222222.toInt()
+        val primary = ctx.themeColor(R.attr.tj_text_primary)
         val logView = TextView(ctx).apply { textSize = 12f; setTextColor(primary); setPadding(0, 12, 0, 0) }
         val lines = ArrayDeque<String>()
         fun log(m: String) {
@@ -602,7 +643,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
             Triple("음성인식(VOICE_RECOGNITION)", android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, "VOICE_RECOGNITION"),
             Triple("통화(VOICE_COMMUNICATION)", android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, "VOICE_COMMUNICATION"),
         )
-        val primary = androidx.core.content.ContextCompat.getColor(ctx, R.color.tj_text_primary)
+        val primary = ctx.themeColor(R.attr.tj_text_primary)
         val group = RadioGroup(ctx).apply { orientation = RadioGroup.VERTICAL }
         sources.forEachIndexed { i, (name, _, _) ->
             group.addView(android.widget.RadioButton(ctx).apply { id = i; text = name; textSize = 15f; setTextColor(primary) })
@@ -826,7 +867,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
             // 폰이 키를 전송 → 차 화면 입력칸 갱신 + 상태 표시(서버가 이미 설정에 저장함).
             openaiKey.setText(settings.openaiApiKey)
             status.text = "✅ 폰에서 키를 받았어요. 저장 완료."
-            status.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.tj_green))
+            status.setTextColor(activity.themeColor(R.attr.tj_green))
             if (wasClean) savedSignature = currentSignature()
         }
         androidx.appcompat.app.AlertDialog.Builder(activity)

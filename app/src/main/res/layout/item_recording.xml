@@ -10,6 +10,14 @@
     android:paddingVertical="10dp"
     android:paddingHorizontal="14dp">
 
+    <LinearLayout
+        android:id="@+id/rec_info"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
     <CheckBox
         android:id="@+id/rec_check"
         android:layout_width="wrap_content"
@@ -28,7 +36,7 @@
             android:layout_height="wrap_content"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="@color/tj_text_primary"
+            android:textColor="?attr/tj_text_primary"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -37,29 +45,34 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="12sp"
-            android:textColor="@color/tj_gold" />
+            android:maxLines="1"
+            android:textColor="?attr/tj_gold" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/btn_play"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:backgroundTint="@color/tj_blue"
-        android:text="▶ 재생" />
+    </LinearLayout>
 
-    <Button
-        android:id="@+id/btn_share"
-        style="?attr/materialButtonOutlinedStyle"
-        android:layout_width="wrap_content"
+    <!-- 넓으면 제목 오른쪽, 좁으면 아랫줄(RecordingAdapter). -->
+    <com.cseini.byd.karaoke.ui.TileGrid
+        android:id="@+id/rec_buttons"
+        android:layout_width="264dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:text="공유" />
+        app:tileColumns="3"
+        app:tileGap="6dp"
+        app:tileHeight="46dp">
 
-    <Button
-        android:id="@+id/btn_delete"
-        style="?attr/materialButtonOutlinedStyle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:text="삭제" />
+        <Button
+            android:id="@+id/btn_play"
+            style="@style/Widget.Karaoke.Tile.Accent"
+            android:text="재생" />
+
+        <Button
+            android:id="@+id/btn_share"
+            style="@style/Widget.Karaoke.Tile"
+            android:text="공유" />
+
+        <Button
+            android:id="@+id/btn_delete"
+            style="@style/Widget.Karaoke.Tile"
+            android:text="삭제" />
+    </com.cseini.byd.karaoke.ui.TileGrid>
 </LinearLayout>

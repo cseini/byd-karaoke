@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  계절·특별한 날 테마의 색 묶음. 새 테마를 만들 때는
+  1) 여기에 Season.이름 을 추가하고(기본과 다른 색만 적으면 된다)
+  2) ui/Seasons.kt 의 목록에 이름·기간·꾸밈(풍경·테두리·장식)을 한 줄 추가한다.
+  배경·장식 그림은 tools/season-art/cut.py 로 원본에서 잘라 만든다.
+-->
+<resources>
+    <!-- 크리스마스 — 푸른 겨울밤 바탕, 빨간 메뉴와 단추, 금빛 글자 -->
+    <style name="Season.Christmas" parent="">
+        <item name="tj_bg">#0E2A3C</item>
+        <item name="tj_bg_deep">#081B28</item>
+        <item name="tj_panel">#183B50</item>
+        <item name="tj_panel_light">#214C64</item>
+        <item name="tj_divider">#3A6A84</item>
+        <item name="tj_pink">#C8323A</item>
+        <item name="tj_pink_dark">#8E1F27</item>
+        <item name="tj_cyan">#FFD978</item>
+        <item name="tj_gold">#FFD978</item>
+        <item name="tj_gold_deep">#C99A35</item>
+        <item name="tj_red">#C8323A</item>
+        <item name="tj_orange">#FFB3A6</item>
+        <item name="tj_blue">#2F7A57</item>
+        <item name="tj_green">#8FE0AE</item>
+        <item name="glass_card">#D90E2C3E</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#D3E2EA</item>
+        <item name="tj_text_hint">#A9C1CE</item>
+        <item name="nav_selected">#40FFD978</item>
+        <item name="gold_soft">#4DFFD978</item>
+        <item name="tile_bg">#1D465C</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="tile_danger">#FFB9B3</item>
+        <item name="bg_start">#0B2436</item>
+        <item name="bg_center">#123E52</item>
+        <item name="bg_end">#3A2436</item>
+        <item name="on_accent">#FFFFFF</item>
+        <item name="nav_bg">#D96E141D</item>
+        <item name="glass_solid">#EB153549</item>
+    </style>
+
+    <!-- 겨울 — 맑은 밤하늘 남색 바탕, 얼음빛 하늘색 단추 -->
+    <style name="Season.Winter" parent="">
+        <item name="tj_bg">#15294A</item>
+        <item name="tj_bg_deep">#0D1B33</item>
+        <item name="tj_panel">#1A3357</item>
+        <item name="tj_panel_light">#24446F</item>
+        <item name="tj_divider">#3E6391</item>
+        <item name="tj_pink">#8AD0F7</item>
+        <item name="tj_pink_dark">#4C93C0</item>
+        <item name="tj_cyan">#D5EDFF</item>
+        <item name="tj_gold">#D5EDFF</item>
+        <item name="tj_gold_deep">#7FB4DC</item>
+        <item name="tj_orange">#A9DCFA</item>
+        <item name="tj_blue">#4C93C0</item>
+        <item name="glass_card">#D9172E50</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#CFDDEC</item>
+        <item name="tj_text_hint">#A5B8CF</item>
+        <item name="nav_selected">#408AD0F7</item>
+        <item name="gold_soft">#4D8AD0F7</item>
+        <item name="tile_bg">#203F68</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#16305A</item>
+        <item name="bg_center">#27507E</item>
+        <item name="bg_end">#3E6A92</item>
+        <item name="on_accent">#0B1B30</item>
+        <item name="nav_bg">#E6142D52</item>
+        <item name="glass_solid">#EB172E50</item>
+        <item name="tj_red">#B9485A</item>
+        <item name="tj_green">#8FE0C4</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+</resources>

@@ -6,13 +6,13 @@
 
 package com.cseini.byd.karaoke
 
+import com.cseini.byd.karaoke.ui.themeColor
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.cseini.byd.karaoke.data.RecordingItem
@@ -76,14 +76,14 @@ private class RankingAdapter(val onPlay: (RecordingItem) -> Unit) :
         val ctx = holder.itemView.context
         holder.badge.text = "$rank"
         val badgeColor = when (rank) {
-            1 -> R.color.tj_gold
-            2 -> R.color.tj_silver
-            3 -> R.color.tj_bronze
-            else -> R.color.tj_panel_light
+            1 -> R.attr.tj_gold
+            2 -> R.attr.tj_silver
+            3 -> R.attr.tj_bronze
+            else -> R.attr.tj_panel_light
         }
-        holder.badge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, badgeColor))
+        holder.badge.backgroundTintList = ColorStateList.valueOf(ctx.themeColor(badgeColor))
         holder.badge.setTextColor(
-            ContextCompat.getColor(ctx, if (rank <= 3) R.color.tj_bg_deep else R.color.tj_text_primary)
+            ctx.themeColor(if (rank <= 3) R.attr.tj_bg_deep else R.attr.tj_text_primary)
         )
         holder.title.text = item.title
         holder.date.text = dateFmt.format(Date(item.at))

@@ -1,155 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.cseini.byd.karaoke.ui.NavShell xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@drawable/app_bg_gradient"
-    android:padding="16dp">
+    android:background="@drawable/app_bg_gradient">
+
+    <include android:id="@+id/navbar" layout="@layout/include_navbar" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp">
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="설정"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="@color/tj_text_primary" />
+        <!-- 오른쪽 위는 런처의 창 단추 자리라 비워 둔다. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginEnd="38dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <Button
-            android:id="@+id/btn_feedback"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:paddingHorizontal="14dp"
-            app:backgroundTint="@color/tj_panel_light"
-            android:textColor="@color/tj_text_primary"
-            android:text="의견 보내기" />
-
-        <Button
-            android:id="@+id/btn_cafe_auth"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:paddingHorizontal="14dp"
-            app:backgroundTint="@color/tj_panel_light"
-            android:textColor="@color/tj_text_primary"
-            android:text="카페인증" />
-
-        <Button
-            android:id="@+id/btn_cafe_chat"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="14dp"
-            android:visibility="gone"
-            app:backgroundTint="@color/tj_panel_light"
-            android:textColor="@color/tj_text_primary"
-            android:text="단톡방 입장" />
-
-        <Button
-            android:id="@+id/btn_privacy"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="14dp"
-            app:backgroundTint="@color/tj_panel_light"
-            android:textColor="@color/tj_text_primary"
-            android:text="개인정보" />
-
-        <Button
-            android:id="@+id/btn_check_update"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="14dp"
-            app:backgroundTint="@color/tj_green"
-            android:textColor="@color/tj_bg_deep"
-            android:text="업데이트" />
-
-        <Button
-            android:id="@+id/btn_save"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="저장" />
-
-        <Button
-            android:id="@+id/btn_back"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="닫기" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/update_status"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:textSize="12sp"
-            android:textColor="@color/tj_text_secondary"
-            android:text="현재 버전 확인 중…" />
-
-        <CheckBox
-            android:id="@+id/chk_update_wifi_only"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:textColor="@color/tj_text_primary"
-            android:text="와이파이(핫스팟)에서만 업데이트" />
-
-        <Button
-            android:id="@+id/btn_dev_off"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:paddingHorizontal="14dp"
-            android:visibility="gone"
-            android:text="개발자 모드 끄기" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="12dp"
-        android:orientation="horizontal"
-        android:baselineAligned="false">
-
-        <ScrollView
-            android:id="@+id/settings_scroll"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="match_parent">
-
-            <!-- ══════════ 왼쪽 컬럼 ══════════ -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_weight="1"
+                android:paddingStart="4dp"
+                android:text="설정"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="?attr/tj_text_primary" />
 
-                <!-- 카드: 음성 검색 -->
+            <Button
+                android:id="@+id/btn_save"
+                style="@style/Widget.Karaoke.Tile.Accent"
+                android:layout_width="88dp"
+                android:layout_height="46dp"
+                android:text="저장" />
+
+            <Button
+                android:id="@+id/btn_back"
+                style="@style/Widget.Karaoke.Tile"
+                android:layout_width="80dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:text="닫기" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <!-- 가로 화면에서만 보이는 항목 고르기 — 고른 묶음 하나만 오른쪽에 보인다. -->
+            <ScrollView
+                android:id="@+id/settings_cats_box"
+                android:layout_width="196dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:scrollbars="none">
+
+                <RadioGroup
+                    android:id="@+id/settings_cats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/cat_info"
+                        style="@style/Widget.Karaoke.Category"
+                        android:text="업데이트·정보" />
+
+                    <RadioButton
+                        android:id="@+id/cat_voice"
+                        style="@style/Widget.Karaoke.Category"
+                        android:text="음성 검색" />
+
+                    <RadioButton
+                        android:id="@+id/cat_micbtn"
+                        style="@style/Widget.Karaoke.Category"
+                        android:text="마이크 버튼" />
+
+                    <RadioButton
+                        android:id="@+id/cat_play"
+                        style="@style/Widget.Karaoke.Category"
+                        android:text="재생" />
+
+                    <RadioButton
+                        android:id="@+id/cat_micsrc"
+                        style="@style/Widget.Karaoke.Category"
+                        android:text="마이크 입력" />
+
+                    <RadioButton
+                        android:id="@+id/cat_record"
+                        style="@style/Widget.Karaoke.Category"
+                        android:text="녹음·채점" />
+                </RadioGroup>
+            </ScrollView>
+
+            <ScrollView
+                android:id="@+id/settings_scroll"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent">
+
                 <LinearLayout
+                    android:id="@+id/settings_sections"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/sec_info"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -158,13 +124,79 @@
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        style="@style/Widget.Karaoke.SectionTitle"
+                        android:text="업데이트·정보" />
+
+                    <TextView
+                        android:id="@+id/update_status"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="🎤 음성 검색"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tj_cyan"
-                        android:paddingBottom="12dp" />
+                        android:paddingBottom="10dp"
+                        android:textSize="15sp"
+                        android:textColor="?attr/tj_text_secondary"
+                        android:text="현재 버전 확인 중…" />
+
+                    <com.cseini.byd.karaoke.ui.TileGrid
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <Button
+                            android:id="@+id/btn_check_update"
+                            style="@style/Widget.Karaoke.Tile.Accent"
+                            android:text="업데이트" />
+
+                        <Button
+                            android:id="@+id/btn_feedback"
+                            style="@style/Widget.Karaoke.Tile"
+                            android:text="의견 보내기" />
+
+                        <Button
+                            android:id="@+id/btn_cafe_auth"
+                            style="@style/Widget.Karaoke.Tile"
+                            android:text="카페인증" />
+
+                        <Button
+                            android:id="@+id/btn_cafe_chat"
+                            style="@style/Widget.Karaoke.Tile"
+                            android:visibility="gone"
+                            android:text="단톡방 입장" />
+
+                        <Button
+                            android:id="@+id/btn_privacy"
+                            style="@style/Widget.Karaoke.Tile"
+                            android:text="개인정보" />
+
+                        <Button
+                            android:id="@+id/btn_theme"
+                            style="@style/Widget.Karaoke.Tile"
+                            android:text="화면 테마" />
+
+                        <Button
+                            android:id="@+id/btn_dev_off"
+                            style="@style/Widget.Karaoke.Tile"
+                            android:visibility="gone"
+                            android:text="개발자 모드 끄기" />
+                    </com.cseini.byd.karaoke.ui.TileGrid>
+
+                    <CheckBox
+                        android:id="@+id/chk_update_wifi_only"
+                        style="@style/Widget.Karaoke.Check"
+                        android:layout_marginTop="6dp"
+                        android:text="와이파이(핫스팟)에서만 업데이트" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/sec_voice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/settings_card"
+                    android:padding="16dp"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        style="@style/Widget.Karaoke.SectionTitle"
+                        android:text="음성 검색" />
 
                     <RadioGroup
                         android:id="@+id/stt_engine_group"
@@ -174,37 +206,31 @@
 
                         <RadioButton
                             android:id="@+id/eng_groq"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="🌐 Groq\n(키 불필요)" />
 
                         <RadioButton
                             android:id="@+id/eng_gemini"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="Gemini\n(키 필요)" />
 
                         <RadioButton
                             android:id="@+id/eng_gboard"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="⌨️ Gboard\n(정확·키보드)" />
                     </RadioGroup>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:paddingTop="4dp"
                         android:text="Groq: 서버 음성인식(무료·정확·빠름). ⚠️ 운영자 AI 계정 공유라 하루 약 50회 무료 한도가 있어요 — 다 쓰면 Gemini나 Gboard로 바꿔주세요. Gemini: 직접 발급한 키(한도 여유). Gboard: 구글 키보드 음성(가장 정확, 순정마이크 씨라이언에 특히). 인터넷 필요." />
 
@@ -212,8 +238,8 @@
                         android:id="@+id/txt_car_type"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="12sp"
-                        android:textColor="@color/tj_gold"
+                        android:textSize="14sp"
+                        android:textColor="?attr/tj_gold"
                         android:paddingTop="8dp"
                         android:visibility="gone"
                         android:text="" />
@@ -236,8 +262,8 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="11sp"
-                            android:textColor="@color/tj_text_hint"
+                            android:textSize="13sp"
+                            android:textColor="?attr/tj_text_secondary"
                             android:paddingTop="4dp"
                             android:text="Gboard가 없으면 위 버튼으로 설치하세요(자동 다운로드·기본키보드 지정). ⚠️ 약 80MB라 회선이 느리면 몇 분 걸리고 중간에 끊길 수 있어요 — 끊겨도 버튼을 다시 누르면 받은 지점부터 이어받습니다. 음성검색 시 앱이 Gboard 마이크를 자동으로 눌러 인식합니다(접근성은 앱이 자동으로 켬)." />
 
@@ -269,8 +295,8 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="11sp"
-                            android:textColor="@color/tj_text_hint"
+                            android:textSize="13sp"
+                            android:textColor="?attr/tj_text_secondary"
                             android:paddingTop="6dp"
                             android:text="aistudio.google.com 에서 무료 발급" />
 
@@ -280,7 +306,7 @@
                             android:text="음성인식 모델"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="@color/tj_cyan"
+                            android:textColor="?attr/tj_cyan"
                             android:paddingTop="12dp"
                             android:paddingBottom="4dp" />
 
@@ -292,25 +318,23 @@
 
                             <RadioButton
                                 android:id="@+id/gm_flash"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/tj_text_primary"
-                                android:textSize="13sp"
-                                android:text="정확 (flash 계열)" />
+                                android:text="정확 (flash 계열)" 
+                            android:layout_height="wrap_content" />
 
                             <RadioButton
                                 android:id="@+id/gm_lite"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/tj_text_primary"
-                                android:textSize="13sp"
-                                android:text="한도↑ (flash-lite 계열)" />
+                                android:text="한도↑ (flash-lite 계열)" 
+                            android:layout_height="wrap_content" />
                         </RadioGroup>
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 카드: USB 마이크 버튼 -->
                 <LinearLayout
+                    android:id="@+id/sec_micbtn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -318,35 +342,32 @@
                     android:padding="16dp"
                     android:layout_marginBottom="12dp">
 
+                    <TextView
+                        style="@style/Widget.Karaoke.SectionTitle"
+                        android:text="마이크 버튼" />
+
                     <CheckBox
                         android:id="@+id/chk_mic_button"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="🎙 USB 마이크 버튼으로 제어" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
-                        android:paddingStart="8dp"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:text="한 번 누르기는 원래 기능 그대로. 아래 제스처에 기능을 매핑하세요.\n⚠️ 기종에 따라 안 될 수 있어요 — 기본 버튼이 이상해지면 끄세요" />
 
                     <CheckBox
                         android:id="@+id/chk_native_mic"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="🎤 순정 마이크 사용 (버튼 음성검색 시 목소리 입력)" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
-                        android:paddingStart="8dp"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:text="아토3 등 순정 마이크(버튼은 되는데 음성검색에 목소리가 안 들어가는 마이크)면 켜세요. 버튼 음성검색·노래 채점·녹음 때 마이크를 잠깐 놓아 목소리가 들어가게 하고, 끝나면 버튼을 다시 잡습니다.\n⚠️ 노래 부르는 중에는 버튼이 채점·녹음에 마이크를 쓰느라 동작하지 않습니다 — 버튼 기능은 검색 화면에서만 됩니다." />
 
                     <LinearLayout
@@ -359,8 +380,8 @@
                         <TextView
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
-                            android:textSize="13sp"
-                            android:textColor="@color/tj_text_primary"
+                            android:textSize="15sp"
+                            android:textColor="?attr/tj_text_primary"
                             android:text="🎙 마이크 길게" />
 
                         <Spinner
@@ -379,8 +400,8 @@
                         <TextView
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
-                            android:textSize="13sp"
-                            android:textColor="@color/tj_text_primary"
+                            android:textSize="15sp"
+                            android:textColor="?attr/tj_text_primary"
                             android:text="🎙 마이크 두 번" />
 
                         <Spinner
@@ -399,8 +420,8 @@
                         <TextView
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
-                            android:textSize="13sp"
-                            android:textColor="@color/tj_text_primary"
+                            android:textSize="15sp"
+                            android:textColor="?attr/tj_text_primary"
                             android:text="🔊 볼륨▲ 두 번" />
 
                         <Spinner
@@ -419,8 +440,8 @@
                         <TextView
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
-                            android:textSize="13sp"
-                            android:textColor="@color/tj_text_primary"
+                            android:textSize="15sp"
+                            android:textColor="?attr/tj_text_primary"
                             android:text="🔉 볼륨▼ 두 번" />
 
                         <Spinner
@@ -456,19 +477,13 @@
 
                     <CheckBox
                         android:id="@+id/chk_wheel_button"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:visibility="gone"
                         android:text="🎚 휠 무음 버튼 더블클릭으로 음성검색" />
 
                     <CheckBox
                         android:id="@+id/chk_google_stt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:visibility="gone"
                         android:text="🎤 구글 키보드 음성 우선(인식률 좋음)" />
 
@@ -476,18 +491,14 @@
                         android:id="@+id/txt_google_stt_desc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
-                        android:paddingStart="8dp"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:visibility="gone"
                         android:text="Gemini 대신 구글 키보드(Gboard) 음성입력을 씁니다 — 인식률이 좋고 API 키가 필요 없어요. Gboard가 없으면 설치를 안내합니다." />
 
                     <CheckBox
                         android:id="@+id/chk_sealion"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:visibility="gone"
                         android:text="🚗 씨라이언7 전용 모드" />
 
@@ -495,16 +506,15 @@
                         android:id="@+id/txt_sealion_desc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
-                        android:paddingStart="8dp"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:visibility="gone"
                         android:text="앱이 USB 마이크 버튼을 직접 못 읽는 유닛(씨라이언7/DiLink5)용입니다.\n• 마이크·볼륨 아무 버튼이나 눌러 볼륨 조절창(BYD 팝업)이 뜨면 음성인식이 시작됩니다\n⚠️ 대신 볼륨 조절 팝업 때문에 불편할 수 있어요 — 그 버튼을 누르면 음성인식이 떠서 볼륨 조절이 방해됩니다\n※ 켜면 'USB 마이크 버튼으로 제어'는 자동 해제되고, 접근성 서비스가 켜져 있어야 동작합니다" />
 
                 </LinearLayout>
 
-                <!-- 카드: 재생 -->
                 <LinearLayout
+                    android:id="@+id/sec_play"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -513,43 +523,27 @@
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="재생"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tj_cyan"
-                        android:paddingBottom="8dp" />
+                        style="@style/Widget.Karaoke.SectionTitle"
+                        android:text="재생" />
 
                     <CheckBox
                         android:id="@+id/chk_start_fullscreen"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="▶ 영상을 전체화면으로 시작 (탭하면 해제)" />
 
                     <CheckBox
                         android:id="@+id/chk_autoplay"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="🎤 음성 검색 후 첫 곡 자동 재생" />
 
                     <CheckBox
                         android:id="@+id/chk_external_voice"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="🗣 외부 음성 호출 허용 (음성 비서가 곡을 찾아 바로 시작)" />
 
                     <CheckBox
                         android:id="@+id/chk_second_screen"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:visibility="gone"
                         android:text="📱 뒷좌석 태블릿 화면 (세컨드스크린)" />
 
@@ -557,9 +551,8 @@
                         android:id="@+id/txt_second_screen_desc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
-                        android:paddingStart="8dp"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:visibility="gone"
                         android:text="같은 WiFi(차 핫스팟)에 연결한 태블릿 브라우저로 지금 트는 영상을 뒷좌석에서 봅니다. 소리는 차량 스피커, 마이크·채점은 헤드유닛이 그대로 담당합니다.\n• 아래 '연결 방법(QR)'을 눌러 태블릿으로 주소를 여세요\n• 영상↔소리 어긋나면 태블릿 화면 ⚙에서 보정" />
 
@@ -573,10 +566,7 @@
 
                     <CheckBox
                         android:id="@+id/chk_general_youtube"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:visibility="gone"
                         android:text="🎬 일반 유튜브 검색 (노래방 외 영상)" />
 
@@ -584,30 +574,14 @@
                         android:id="@+id/txt_general_youtube_desc"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="11sp"
-                        android:textColor="@color/tj_text_hint"
-                        android:paddingStart="8dp"
+                        android:textSize="13sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:visibility="gone"
                         android:text="검색어에 '노래방'을 안 붙이고 일반 유튜브처럼 검색합니다. 결과는 썸네일 카드로 나오고, 이 모드에선 채점·녹음과 홈의 최근/랭킹은 표시하지 않아요(영상 재생만). 아이 영상·일반 영상 보기용.\n(끄면=노래방 모드: TJ·금영 공식과 가사 채널만 나오도록 자동 필터됩니다.)" />
                 </LinearLayout>
-            </LinearLayout>
 
-        </ScrollView>
-
-        <ScrollView
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="match_parent"
-            android:layout_marginStart="12dp">
-
-            <!-- ══════════ 오른쪽 컬럼 ══════════ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <!-- 카드: 마이크 입력 방식 (독립 — 음성검색·녹음·채점 공통) -->
                 <LinearLayout
+                    android:id="@+id/sec_micsrc"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -616,19 +590,14 @@
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="마이크 입력 방식"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tj_cyan"
-                        android:paddingBottom="2dp" />
+                        style="@style/Widget.Karaoke.SectionTitle"
+                        android:text="마이크 입력 방식" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="12sp"
-                        android:textColor="@color/tj_text_secondary"
+                        android:textSize="14sp"
+                        android:textColor="?attr/tj_text_secondary"
                         android:paddingBottom="8dp"
                         android:text="녹음에 소리가 안 들어가면 '일반 MIC'로 바꿔보세요" />
 
@@ -640,38 +609,30 @@
 
                         <RadioButton
                             android:id="@+id/ms_auto"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="자동" />
 
                         <RadioButton
                             android:id="@+id/ms_mic"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="일반\nMIC" />
 
                         <RadioButton
                             android:id="@+id/ms_recognition"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="음성\n인식" />
 
                         <RadioButton
                             android:id="@+id/ms_comm"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="통화\n마이크" />
                     </RadioGroup>
 
@@ -710,8 +671,8 @@
                         android:text="⌨️ Gboard 설치·기본키보드 (실험)" />
                 </LinearLayout>
 
-                <!-- 카드: 녹음 (통합 — 녹음 켜면 하위 옵션 노출) -->
                 <LinearLayout
+                    android:id="@+id/sec_record"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -720,27 +681,17 @@
                     android:layout_marginBottom="12dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🎙 녹음"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tj_cyan"
-                        android:paddingBottom="8dp" />
+                        style="@style/Widget.Karaoke.SectionTitle"
+                        android:text="녹음·채점" />
 
                     <CheckBox
                         android:id="@+id/chk_recording"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="노래 녹음 저장 (다시듣기용)" />
 
                     <CheckBox
                         android:id="@+id/chk_scoring"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/tj_text_primary"
+                        style="@style/Widget.Karaoke.Check"
                         android:text="노래 채점 사용 (녹음 저장 없이도 가능)" />
 
                     <TextView
@@ -748,7 +699,7 @@
                         android:layout_height="wrap_content"
                         android:paddingTop="12dp"
                         android:textSize="13sp"
-                        android:textColor="@color/tj_text_secondary"
+                        android:textColor="?attr/tj_text_secondary"
                         android:text="채점 기준 — 아이들과 재미로 할 땐 '아주 후하게'" />
 
                     <RadioGroup
@@ -759,29 +710,23 @@
 
                         <RadioButton
                             android:id="@+id/score_lv_normal"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="원래대로\n(못 부르면 낮게)" />
 
                         <RadioButton
                             android:id="@+id/score_lv_kind"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="후하게\n(최저 60점)" />
 
                         <RadioButton
                             android:id="@+id/score_lv_kid"
+                            style="@style/Widget.Karaoke.Segment"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/tj_text_primary"
-                            android:textSize="13sp"
                             android:text="아주 후하게 (아이용)\n(최저 80점·100점 많이)" />
                     </RadioGroup>
 
@@ -796,7 +741,7 @@
                             android:layout_height="wrap_content"
                             android:paddingTop="12dp"
                             android:textSize="13sp"
-                            android:textColor="@color/tj_text_secondary"
+                            android:textColor="?attr/tj_text_secondary"
                             android:text="녹음 품질 — 낮을수록 용량↓·채점 빠름" />
 
                         <RadioGroup
@@ -807,29 +752,23 @@
 
                             <RadioButton
                                 android:id="@+id/rate_standard"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:textColor="@color/tj_text_primary"
-                                android:textSize="13sp"
                                 android:text="표준\n22kHz" />
 
                             <RadioButton
                                 android:id="@+id/rate_save"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:textColor="@color/tj_text_primary"
-                                android:textSize="13sp"
                                 android:text="절약\n16kHz" />
 
                             <RadioButton
                                 android:id="@+id/rate_min"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:textColor="@color/tj_text_primary"
-                                android:textSize="13sp"
                                 android:text="최소\n11kHz" />
                         </RadioGroup>
 
@@ -839,7 +778,7 @@
                             android:text="🔊 녹음 음량 (다시듣기)"
                             android:textSize="14sp"
                             android:textStyle="bold"
-                            android:textColor="@color/tj_cyan"
+                            android:textColor="?attr/tj_cyan"
                             android:paddingTop="16dp"
                             android:paddingBottom="8dp" />
 
@@ -855,7 +794,7 @@
                                 android:layout_height="wrap_content"
                                 android:minWidth="96dp"
                                 android:textSize="13sp"
-                                android:textColor="@color/tj_cyan"
+                                android:textColor="?attr/tj_cyan"
                                 android:text="목소리 100%" />
 
                             <SeekBar
@@ -878,7 +817,7 @@
                                 android:layout_height="wrap_content"
                                 android:minWidth="96dp"
                                 android:textSize="13sp"
-                                android:textColor="@color/tj_cyan"
+                                android:textColor="?attr/tj_cyan"
                                 android:text="반주 60%" />
 
                             <SeekBar
@@ -892,8 +831,8 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="11sp"
-                            android:textColor="@color/tj_text_hint"
+                            android:textSize="13sp"
+                            android:textColor="?attr/tj_text_secondary"
                             android:paddingTop="6dp"
                             android:text="목소리가 작으면 목소리↑ 또는 반주↓ · 새 녹음부터 적용" />
 
@@ -903,15 +842,15 @@
                             android:text="녹음 싱크 보정"
                             android:textSize="14sp"
                             android:textStyle="bold"
-                            android:textColor="@color/tj_cyan"
+                            android:textColor="?attr/tj_cyan"
                             android:paddingTop="16dp"
                             android:paddingBottom="2dp" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/tj_text_secondary"
+                            android:textSize="14sp"
+                            android:textColor="?attr/tj_text_secondary"
                             android:paddingBottom="8dp"
                             android:text="다시듣기에서 목소리가 느리면 왼쪽(−), 빠르면 오른쪽(+)" />
 
@@ -927,7 +866,7 @@
                                 android:layout_height="wrap_content"
                                 android:minWidth="76dp"
                                 android:textSize="13sp"
-                                android:textColor="@color/tj_cyan"
+                                android:textColor="?attr/tj_cyan"
                                 android:text="0 ms" />
 
                             <SeekBar
@@ -944,7 +883,7 @@
                             android:text="녹음 저장 위치"
                             android:textSize="14sp"
                             android:textStyle="bold"
-                            android:textColor="@color/tj_cyan"
+                            android:textColor="?attr/tj_cyan"
                             android:paddingTop="16dp"
                             android:paddingBottom="8dp" />
 
@@ -956,17 +895,17 @@
 
                             <RadioButton
                                 android:id="@+id/st_internal"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/tj_text_primary"
-                                android:text="차 내부 저장소" />
+                                android:text="차 내부 저장소" 
+                            android:layout_height="wrap_content" />
 
                             <RadioButton
                                 android:id="@+id/st_sd"
+                                style="@style/Widget.Karaoke.Segment"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/tj_text_primary"
-                                android:text="SD카드" />
+                                android:text="SD카드" 
+                            android:layout_height="wrap_content" />
                         </RadioGroup>
 
                         <TextView
@@ -974,8 +913,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingTop="6dp"
-                            android:textSize="12sp"
-                            android:textColor="@color/tj_text_secondary"
+                            android:textSize="14sp"
+                            android:textColor="?attr/tj_text_secondary"
                             android:fontFamily="monospace"
                             android:text="용량 확인 중…" />
 
@@ -991,7 +930,7 @@
                                 android:layout_width="0dp"
                                 android:layout_weight="1"
                                 android:layout_height="wrap_content"
-                                android:textSize="12sp"
+                                android:textSize="14sp"
                                 android:text="🗑 차 내부 전체 삭제" />
 
                             <Button
@@ -1001,7 +940,7 @@
                                 android:layout_weight="1"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
-                                android:textSize="12sp"
+                                android:textSize="14sp"
                                 android:text="🗑 SD카드 전체 삭제" />
                         </LinearLayout>
 
@@ -1015,7 +954,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/tj_text_primary"
+                                android:textColor="?attr/tj_text_primary"
                                 android:text="최대 용량(MB):" />
 
                             <EditText
@@ -1031,14 +970,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingTop="2dp"
-                            android:textSize="11sp"
-                            android:textColor="@color/tj_text_hint"
+                            android:textSize="13sp"
+                            android:textColor="?attr/tj_text_secondary"
                             android:text="이 용량을 넘으면 오래된 녹음부터 자동으로 지웁니다." />
                     </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
-        </ScrollView>
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
     </LinearLayout>
-
-    <include android:id="@+id/navbar" layout="@layout/include_navbar" />
-</LinearLayout>
+</com.cseini.byd.karaoke.ui.NavShell>

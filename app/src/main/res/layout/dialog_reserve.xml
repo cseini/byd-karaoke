@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:background="@color/tj_bg"
+    android:background="?attr/tj_bg"
     android:padding="20dp">
 
     <TextView
@@ -13,7 +13,7 @@
         android:text="📱 폰으로 예약하기"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/tj_cyan" />
+        android:textColor="?attr/tj_cyan" />
 
     <TextView
         android:layout_width="match_parent"
@@ -22,7 +22,7 @@
         android:paddingBottom="12dp"
         android:gravity="center"
         android:textSize="13sp"
-        android:textColor="@color/tj_text_secondary"
+        android:textColor="?attr/tj_text_secondary"
         android:text="휴대폰 핫스팟에 차와 승객 폰을 모두 연결한 뒤\n아래 QR을 폰 카메라로 찍으면 검색·예약할 수 있어요.\n연결되면 이 창은 자동으로 닫혀요 — 닫아도 연결은 계속 유지돼요." />
 
     <ImageView
@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:paddingTop="10dp"
         android:textSize="14sp"
-        android:textColor="@color/tj_gold"
+        android:textColor="?attr/tj_gold"
         android:fontFamily="monospace"
         android:textIsSelectable="true" />
 
@@ -50,6 +50,6 @@
         android:paddingTop="6dp"
         android:gravity="center"
         android:textSize="11sp"
-        android:textColor="@color/tj_text_hint"
+        android:textColor="?attr/tj_text_hint"
         android:text="예약된 곡은 재생 화면에서 확인·관리할 수 있어요." />
 </LinearLayout>

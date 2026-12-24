@@ -37,4 +37,7 @@ interface ScreenHost {
 
     /** 유튜브 스트림 추출이 연속 실패(방식 변경 의심)했을 때 호스트에 알림. */
     fun onRepeatedPlayFailure() {}
+
+    /** 화면 테마가 바뀌었다 — 색을 다시 입히려면 화면을 새로 만들어야 한다. */
+    fun onThemeChanged() {}
 }

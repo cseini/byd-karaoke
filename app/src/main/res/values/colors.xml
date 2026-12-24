@@ -26,5 +26,16 @@
 
     <color name="tj_text_primary">#F2EBE3</color>
     <color name="tj_text_secondary">#B0A392</color>
-    <color name="tj_text_hint">#7A6E60</color>
+    <color name="tj_text_hint">#A39586</color>
+    <color name="nav_selected">#22E8C468</color>
+    <color name="tile_bg">#2E241B</color>
+    <color name="tile_stroke">#1FFFFFFF</color>
+    <color name="tile_danger">#F0A29A</color>
+    <color name="bg_start">#1B1622</color>
+    <color name="bg_center">#28202A</color>
+    <color name="bg_end">#3E2A1E</color>
+    <color name="on_accent">#17120E</color>
+    <color name="gold_soft">#3DE8C468</color>
+    <color name="nav_bg">#990E0A07</color>
+    <color name="glass_solid">#D91B1420</color>
 </resources>

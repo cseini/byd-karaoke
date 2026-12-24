@@ -3,12 +3,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:width="18dp" android:height="18dp" android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="#33E8C468" />
+            <solid android:color="?attr/gold_soft" />
         </shape>
     </item>
     <item android:width="11dp" android:height="11dp" android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="@color/tj_gold" />
+            <solid android:color="?attr/tj_gold" />
         </shape>
     </item>
 </layer-list>
