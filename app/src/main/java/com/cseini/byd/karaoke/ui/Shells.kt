@@ -43,6 +43,9 @@ object WindowShape {
 }
 
 private fun View.dp(v: Int) = (v * resources.displayMetrics.density + 0.5f).toInt()
+/** 메뉴와 본문이 맞닿은 가장자리에 두르는 장식의 두께(dp). 메뉴 칸은 이 자리를 비운다. */
+private const val STRIP = 16
+
 private fun exactly(px: Int) = View.MeasureSpec.makeMeasureSpec(px.coerceAtLeast(0), View.MeasureSpec.EXACTLY)
 
 /** 메뉴(첫째 자식)와 본문(둘째 자식) — 가로로 넓으면 메뉴를 왼쪽 세로줄로, 아니면 맨 아래 줄로 놓는다. */
@@ -78,8 +81,8 @@ class NavShell @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         val innerW = width - paddingLeft - paddingRight
         val innerH = height - paddingTop - paddingBottom
         stacked = WindowShape.stacked(context)
-        navSize = dp(if (stacked) 62 else if (WindowShape.width(context) < 900) 72 else 88)
         val nav = getChildAt(0) as NavBarView
+        navSize = dp(nav.strip + if (stacked) 62 else if (WindowShape.width(context) < 900) 72 else 88)
         nav.arrange(stacked)
         if (stacked) {
             nav.measure(exactly(innerW), exactly(navSize))
@@ -109,6 +112,7 @@ class NavShell @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
 class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : LinearLayout(c, a) {
     private var stacked: Boolean? = null
     private val decor = Season.current(c).decor
+    val strip = if (decor != null) STRIP else 0
     private val cord = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { color = 0xFFD9B45A.toInt() }
 
     init {
@@ -122,7 +126,8 @@ class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) 
         this.stacked = stacked
         orientation = if (stacked) HORIZONTAL else VERTICAL
         val side = if (stacked) 0 else dp(8)
-        setPadding(side, 0, side, 0)
+        val edge = dp(strip)
+        setPadding(side, if (stacked) edge else 0, if (stacked) 0 else side + edge, 0)
         for (v in children) {
             v.layoutParams = if (stacked) LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
             else LayoutParams(LayoutParams.MATCH_PARENT, dp(76)).apply { topMargin = dp(3); bottomMargin = dp(3) }
@@ -133,7 +138,7 @@ class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val d = decor ?: return
-        val thick = dp(16).toFloat()
+        val thick = dp(STRIP).toFloat()
         if (stacked != false) { d.strip.draw(context, canvas, width.toFloat(), thick); return }
         canvas.save()
         canvas.translate(width.toFloat(), 0f); canvas.rotate(90f)
