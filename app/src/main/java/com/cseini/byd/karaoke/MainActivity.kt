@@ -777,6 +777,13 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
             val urgent = UpdateManager.isBelow(min?.minVersion)
             // 이미 이 버전을 안내했으면(설치가 안 붙는 유닛 등) 매 실행마다 다시 띄우지 않는다. 긴급이면 항상.
             if (!urgent && release.version == settings.lastPromptedUpdate) return@launch
+            // '와이파이에서만 업데이트'인데 아직 와이파이가 아니면 알리지 않는다 — 핫스팟이 늦게 붙는 경우를 위해 잠시 기다려 보고, 안 붙으면 다음 실행 때.
+            if (!urgent) for (d in longArrayOf(4_000L, 8_000L, 15_000L)) {
+                if (!com.cseini.byd.karaoke.update.UpdateFlow.wifiBlocked(this@MainActivity)) break
+                kotlinx.coroutines.delay(d)
+            }
+            if (!urgent && com.cseini.byd.karaoke.update.UpdateFlow.wifiBlocked(this@MainActivity)) return@launch
+            if (isFinishing || isDestroyed) return@launch
             settings.lastPromptedUpdate = release.version
             val b = androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                 .setTitle(if (urgent) "⚠ 필수 업데이트 v${release.version}" else "🔔 새 버전 v${release.version}")
@@ -790,7 +797,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
             if (!urgent) b.setNegativeButton("나중에", null) else b.setCancelable(false)
             val dlg = b.show()
             // 필수 업데이트는 버튼을 눌러도 안내창이 닫히지 않게 — 설치가 실패해도 앱을 쓸 수 없는 채로 다시 누를 수 있다.
-            if (urgent) dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener { startOtaDownload(release) }
+            if (urgent) dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener { startOtaDownload(release, allowOnce = true) }
         }
     }
 
@@ -817,8 +824,8 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         }
     }
 
-    private fun startOtaDownload(release: UpdateManager.Release) {
-        com.cseini.byd.karaoke.update.UpdateFlow.start(this, release)
+    private fun startOtaDownload(release: UpdateManager.Release, allowOnce: Boolean = false) {
+        com.cseini.byd.karaoke.update.UpdateFlow.start(this, release, allowOnce)
     }
 
     // 재생 화면에서 점수 탭 → 검색 홈으로 돌아오면 히스토리 화면을 보여준다.

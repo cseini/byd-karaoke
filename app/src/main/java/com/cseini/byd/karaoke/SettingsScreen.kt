@@ -104,6 +104,11 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
         openaiKey.setText(settings.openaiApiKey)
         geminiModelGroup.check(if (settings.geminiModel == "flash-lite") R.id.gm_lite else R.id.gm_flash)
         updateStatus.text = "현재 버전 v${BuildConfig.VERSION_NAME}"
+        // 바로 위 '업데이트' 버튼에 곧장 적용돼야 하므로 '저장'을 기다리지 않고 바로 저장한다.
+        root.findViewById<CheckBox>(R.id.chk_update_wifi_only).apply {
+            isChecked = settings.updateWifiOnly
+            setOnCheckedChangeListener { _, checked -> settings.updateWifiOnly = checked }
+        }
         val devOffBtn: Button = root.findViewById(R.id.btn_dev_off)
         devOffBtn.visibility = if (DrivingGuard.devMode(root.context)) android.view.View.VISIBLE else android.view.View.GONE
         devOffBtn.setOnClickListener {
@@ -925,6 +930,10 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
                 return@launch
             }
             updateStatus.text = "새 버전 v${release.version}"
+            if (com.cseini.byd.karaoke.update.UpdateFlow.wifiBlocked(activity)) {
+                com.cseini.byd.karaoke.update.UpdateFlow.start(activity, release)
+                return@launch
+            }
             androidx.appcompat.app.AlertDialog.Builder(activity)
                 .setTitle("🔔 새 버전 v${release.version}")
                 .setMessage(

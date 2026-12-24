@@ -105,6 +105,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getFloat("float_toolbar_y", 0.82f)
         set(v) = prefs.edit().putFloat("float_toolbar_y", v).apply()
 
+    /** 와이파이(핫스팟)에서만 업데이트 내려받기. 기본 꺼짐(운영자 2026-12-24). */
+    var updateWifiOnly: Boolean
+        get() = prefs.getBoolean("update_wifi_only", false)
+        set(v) = prefs.edit().putBoolean("update_wifi_only", v).apply()
+
     /** 앱 시작 시 업데이트 안내를 이미 띄운 버전. 같은 버전은 매 실행마다 다시 안 띄운다(긴급 제외). */
     var lastPromptedUpdate: String
         get() = prefs.getString("last_prompted_update", "") ?: ""

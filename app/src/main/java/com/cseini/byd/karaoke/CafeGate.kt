@@ -368,7 +368,7 @@ object CafeGate {
             val release = try { UpdateManager.checkForUpdate() } finally { updateChecking = false }
             if (act.isFinishing || act.isDestroyed) return@launch
             if (release == null) Toast.makeText(act, "새 버전이 없어요(현재 v${BuildConfig.VERSION_NAME})", Toast.LENGTH_LONG).show()
-            else UpdateFlow.start(act, release)
+            else UpdateFlow.start(act, release, allowOnce = true)
         }
     }
 

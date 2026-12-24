@@ -6,6 +6,9 @@
 
 package com.cseini.byd.karaoke.update
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -14,6 +17,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.cseini.byd.karaoke.CrashLog
+import com.cseini.byd.karaoke.data.SettingsStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -31,7 +35,25 @@ object UpdateFlow {
     private const val INSTALL_WAIT_SEC = 45
     private const val POLL_INTERVAL_SEC = 5
 
-    fun start(activity: AppCompatActivity, release: UpdateManager.Release) {
+    /** '와이파이에서만 업데이트'가 켜져 있고 지금 와이파이(핫스팟)·이더넷이 아닌가. */
+    fun wifiBlocked(ctx: Context): Boolean {
+        if (!SettingsStore(ctx).updateWifiOnly) return false
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return true
+        return !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    }
+
+    /** [allowOnce] = 설정에 들어갈 수 없는 화면(필수 업데이트·인증 안내)에서 '이번만 받기'를 함께 보여준다. */
+    fun start(activity: AppCompatActivity, release: UpdateManager.Release, allowOnce: Boolean = false) {
+        if (!wifiBlocked(activity)) { startDownload(activity, release); return }
+        AlertDialog.Builder(activity)
+            .setMessage("와이파이(핫스팟)에 연결돼 있지 않아요.\n와이파이 연결을 확인하고 다시 시도해 주세요.")
+            .setPositiveButton("확인", null)
+            .apply { if (allowOnce) setNeutralButton("이번만 받기") { _, _ -> startDownload(activity, release) } }
+            .show()
+    }
+
+    private fun startDownload(activity: AppCompatActivity, release: UpdateManager.Release) {
         val density = activity.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
 

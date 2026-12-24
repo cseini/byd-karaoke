@@ -109,6 +109,14 @@
             android:textColor="@color/tj_text_secondary"
             android:text="현재 버전 확인 중…" />
 
+        <CheckBox
+            android:id="@+id/chk_update_wifi_only"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="@color/tj_text_primary"
+            android:text="와이파이(핫스팟)에서만 업데이트" />
+
         <Button
             android:id="@+id/btn_dev_off"
             style="?attr/materialButtonOutlinedStyle"
