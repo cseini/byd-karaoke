@@ -1,0 +1,164 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.newpipe",
+    "module": "extractor",
+    "version": "v0.27.2-kids1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "extractor-v0.27.2-kids1.jar",
+          "url": "extractor-v0.27.2-kids1.jar",
+          "size": 855849,
+          "sha512": "809906abbd2e5fe973dc5cebe12c7981dc5a691866a7392097d726279cd6f770481e99eb25ee40d5e1940b6e67f6d8f44b0514b2fe56a9368ff47a80f48fb02a",
+          "sha256": "aca5ad780be807d17e08d0373562193fb04bd228a3a990cbf38ee14a1bbe23ae",
+          "sha1": "71755814bc9e4366b1f31606c0b8b007b4c12da3",
+          "md5": "a1637b311913f6bec02e01bdd1e8689b"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.github.TeamNewPipe",
+          "module": "nanojson",
+          "version": {
+            "requires": "e9d656ddb49a412a5a0a5d5ef20ca7ef09549996"
+          }
+        },
+        {
+          "group": "org.jsoup",
+          "module": "jsoup",
+          "version": {
+            "requires": "1.24.1"
+          }
+        },
+        {
+          "group": "com.google.code.findbugs",
+          "module": "jsr305",
+          "version": {
+            "requires": "3.0.2"
+          }
+        },
+        {
+          "group": "com.google.protobuf",
+          "module": "protobuf-javalite",
+          "version": {
+            "requires": "4.37.0"
+          }
+        },
+        {
+          "group": "org.mozilla",
+          "module": "rhino",
+          "version": {
+            "requires": "1.8.1"
+          }
+        },
+        {
+          "group": "org.mozilla",
+          "module": "rhino-engine",
+          "version": {
+            "requires": "1.8.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "extractor-v0.27.2-kids1.jar",
+          "url": "extractor-v0.27.2-kids1.jar",
+          "size": 855849,
+          "sha512": "809906abbd2e5fe973dc5cebe12c7981dc5a691866a7392097d726279cd6f770481e99eb25ee40d5e1940b6e67f6d8f44b0514b2fe56a9368ff47a80f48fb02a",
+          "sha256": "aca5ad780be807d17e08d0373562193fb04bd228a3a990cbf38ee14a1bbe23ae",
+          "sha1": "71755814bc9e4366b1f31606c0b8b007b4c12da3",
+          "md5": "a1637b311913f6bec02e01bdd1e8689b"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "extractor-v0.27.2-kids1-sources.jar",
+          "url": "extractor-v0.27.2-kids1-sources.jar",
+          "size": 506448,
+          "sha512": "2e2a73e03cecd0dad629d8a6744d5f4346747f8be52cc23716df587175b4b6c8beae3df20301f248c71798f8cc7b735b52ee769d71d4e3207ba5a2ed627f3bbc",
+          "sha256": "e329bae74b49e996029184a72aac9dd2a140dbeb641e2d7b8fcc544e823cb19d",
+          "sha1": "64546e2efba3e1bad216d7bf3de75413c2da80a9",
+          "md5": "bf6553a5b13747c479a64ac5766f1597"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "extractor-v0.27.2-kids1-javadoc.jar",
+          "url": "extractor-v0.27.2-kids1-javadoc.jar",
+          "size": 1489354,
+          "sha512": "e45e6d6fd0074aa7069b8f1da7443780d5f3f52cdbbdca2cc7f302c7a1c36dff79dd04530e36d36c48b4ba6e0f483f133ce9438c55e77431ebfd846cb2485c09",
+          "sha256": "a96be88cd414a23c08721abfce704412165196d07363c5c1eee40aabaaca0603",
+          "sha1": "c2080a5987a5ee4ca513cea34475778a4abb2146",
+          "md5": "0c82b0a95e4e5fbc6ff680e80f0daf9b"
+        }
+      ]
+    }
+  ]
+}

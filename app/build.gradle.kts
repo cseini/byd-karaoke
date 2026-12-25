@@ -119,6 +119,8 @@ kotlin {
     }
 }
 
+apply(from = "../third_party/newpipe-kids.gradle")
+
 dependencies {
     implementation("dev.mobile:dadb:1.2.10")   // ★무음 업데이트(pm install)용
     implementation("androidx.appcompat:appcompat:1.6.1")

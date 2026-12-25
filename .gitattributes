@@ -1,2 +1,5 @@
 # 앱에 그대로 담기는 파일 — 윈도우에서 빌드해도 줄바꿈이 바뀌지 않게
 app/src/main/assets/** -text
+
+# 직접 빌드한 라이브러리
+third_party/** -text

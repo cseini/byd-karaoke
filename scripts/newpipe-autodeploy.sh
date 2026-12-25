@@ -33,6 +33,8 @@ APKSIGNER=$(ls "$ANDROID_HOME/build-tools/"*/apksigner 2>/dev/null | sort -V | t
 GRADLE="./gradlew"
 
 smoke(){ RUN_YT_SMOKE=1 $GRADLE :app:testProdReleaseUnitTest --tests "com.cseini.byd.karaoke.YoutubeSmokeTest" --rerun -q >/dev/null 2>&1; }
+# 아동용 영상 — 새 공식판이 우리가 넣은 수정(third_party)을 잃게 하면 선제 교체를 막는다. 유튜브가 이미 깨진 긴급 복구는 막지 않는다.
+kids(){ RUN_YT_SMOKE=1 $GRADLE :app:testProdReleaseUnitTest --tests "com.cseini.byd.karaoke.YoutubeKidsTest" --rerun -q >/dev/null 2>&1; }
 regress(){ $GRADLE :app:testProdReleaseUnitTest --tests "com.cseini.byd.karaoke.MelodyScorerTest" --rerun -q >/dev/null 2>&1; }
 
 # NewPipe 참조를 목표 값으로 교체. $1=정식이면 "v0.26.5", dev면 "abc1234def"
@@ -133,7 +135,7 @@ fi
 # B/D) 정식 최신으로 교체(새 정식 릴리스, 또는 dev→정식 안정화)
 log "정식 v$LATEST_NP 로 교체 시도 (STATE=$STATE)"
 set_np "v$LATEST_NP"
-if smoke && regress; then
+if smoke && regress && { [ "$CUR_OK" = 0 ] || kids; }; then
   URGENT=$([ "$CUR_OK" = 0 ] && echo 1 || echo 0)
   do_release "v$LATEST_NP" "$URGENT" && {
     if [ "$URGENT" = 1 ]; then tg "🚑 유튜브 복구 — v$DEPLOYED 긴급 배포 완료(NewPipe v$LATEST_NP)."

@@ -1,0 +1,7 @@
+// 아동용 영상 수정(PR #1600)을 넣어 직접 빌드한 추출 라이브러리로 바꿔 끼운다 — 공식 v0.27.2 를 쓸 때만.
+// app/build.gradle.kts 의 버전 줄은 scripts/newpipe-autodeploy.sh 가 읽고 고치므로 그대로 둔다. 버전이 올라가면 이 교체는 저절로 빠진다.
+configurations.all {
+    resolutionStrategy.dependencySubstitution {
+        substitute module('com.github.teamnewpipe:NewPipeExtractor:v0.27.2') using module('net.newpipe:extractor:v0.27.2-kids1')
+    }
+}
