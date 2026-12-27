@@ -21,7 +21,7 @@ import java.time.ZoneId
 fun Context.themeColor(@AttrRes attr: Int): Int =
     TypedValue().also { check(theme.resolveAttribute(attr, it, true)) { "테마에 없는 색" } }.data
 
-/** 테마의 꾸밈 묶음. 그림(season_*.webp)과 전구 자리(SeasonLights)는 tools/season-art/cut.py 로 만든다. */
+/** 테마의 꾸밈 묶음. 그림(season_*.webp)과 전구 자리(SeasonLights)는 테마 보관함(link-themes)에서 내보낸다. */
 class Decor(
     /** 메뉴·목록 뒤 배경 풍경. */
     val scene: Scene,
@@ -41,7 +41,8 @@ private val NO_LIGHTS = FloatArray(0)
 
 /**
  * 계절·특별한 날 테마. '계절 자동'이면 오늘 날짜가 기간에 든 첫 테마를 쓴다(앞에 있을수록 우선).
- * 새 테마 = themes_season.xml 의 색 묶음 + 여기 한 줄(+ 꾸미고 싶으면 Decor).
+ * 기간이 없는 테마는 설정에서 직접 고를 때만 쓴다.
+ * 새 테마 = 테마 보관함(link-themes)에서 색 묶음·그림을 내보내고 + 여기 한 줄(+ 꾸미고 싶으면 Decor).
  */
 enum class Season(
     val id: String,
@@ -78,6 +79,34 @@ enum class Season(
             GarlandStrip(R.drawable.season_strip_winter),
             R.drawable.season_snowman,
             emptyList(),
+        ),
+    ),
+    FROZEN(
+        "frozen", "꽁꽁 얼음", "🧊", R.style.Season_Frozen, null, null,
+        Decor(
+            Scene(
+                Photo(R.drawable.season_frozen_bg_wide, 0.5f, SeasonLights.FROZEN_WIDE),
+                Photo(R.drawable.season_frozen_bg_tall, 0.5f, SeasonLights.FROZEN_TALL),
+            ),
+            GarlandFrame(R.drawable.season_frozen_frame, SeasonLights.FRAME_FROZEN),
+            TubeFrame(25, 0xFF8FE6F7.toInt(), 0xFFF4FDFF.toInt()),
+            GarlandStrip(R.drawable.season_frozen_strip),
+            R.drawable.season_frozen_crystal,
+            listOf(R.drawable.season_frozen_snowflake, R.drawable.season_frozen_icicle, R.drawable.season_frozen_ball),
+        ),
+    ),
+    HEARTH(
+        "hearth", "벽난로 산장", "🔥", R.style.Season_Hearth, null, null,
+        Decor(
+            Scene(
+                Photo(R.drawable.season_hearth_bg_wide, 1f, SeasonLights.HEARTH_WIDE),
+                Photo(R.drawable.season_hearth_bg_tall, 1f, SeasonLights.HEARTH_TALL),
+            ),
+            GarlandFrame(R.drawable.season_hearth_frame, SeasonLights.FRAME_HEARTH),
+            TubeFrame(25, 0xFFA83226.toInt(), 0xFFF1E2CC.toInt()),
+            GarlandStrip(R.drawable.season_hearth_strip),
+            R.drawable.season_hearth_cocoa,
+            listOf(R.drawable.season_hearth_lantern, R.drawable.season_hearth_pinecone, R.drawable.season_hearth_mitten),
         ),
     ),
     BASIC("basic", "기본", "🎤", 0, null, null, null);

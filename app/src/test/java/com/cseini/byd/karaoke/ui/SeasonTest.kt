@@ -22,6 +22,13 @@ class SeasonTest {
         assertEquals(Season.CHRISTMAS, Season.pick("christmas", MonthDay.of(7, 1)))
     }
 
+    @Test fun 기간이_없는_테마는_직접_고를_때만_나온다() {
+        val year = (0L..365L).map { java.time.LocalDate.of(2028, 1, 1).plusDays(it) }.map { Season.pick(Season.AUTO, MonthDay.from(it)) }.toSet()
+        assertEquals(setOf(Season.CHRISTMAS, Season.WINTER, Season.BASIC), year)
+        assertEquals(Season.FROZEN, Season.pick("frozen", MonthDay.of(12, 25)))
+        assertEquals(Season.HEARTH, Season.pick("hearth", MonthDay.of(7, 1)))
+    }
+
     @Test fun 없어진_테마를_골라_뒀으면_자동으로_돌아간다() {
         assertEquals(Season.WINTER, Season.pick("옛테마", MonthDay.of(1, 10)))
     }

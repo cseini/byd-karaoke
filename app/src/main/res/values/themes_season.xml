@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  계절·특별한 날 테마의 색 묶음. 새 테마를 만들 때는
-  1) 여기에 Season.이름 을 추가하고(기본과 다른 색만 적으면 된다)
-  2) ui/Seasons.kt 의 목록에 이름·기간·꾸밈(풍경·테두리·장식)을 한 줄 추가한다.
-  배경·장식 그림은 tools/season-art/cut.py 로 원본에서 잘라 만든다.
+  계절·특별한 날 테마의 색 묶음. 직접 고치지 말 것 — 테마 보관함(link-themes)의 tools/export_android.py 가 만든다.
+  이름·기간·꾸밈(풍경·테두리·장식) 배치는 ui/Seasons.kt 에 있다.
 -->
 <resources>
     <!-- 크리스마스 — 푸른 겨울밤 바탕, 빨간 메뉴와 단추, 금빛 글자 -->
@@ -71,6 +69,74 @@
         <item name="glass_solid">#EB172E50</item>
         <item name="tj_red">#B9485A</item>
         <item name="tj_green">#8FE0C4</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+
+    <!-- 꽁꽁 얼음 — 얼음 동굴의 짙은 청록 바탕, 서리빛 단추 -->
+    <style name="Season.Frozen" parent="">
+        <item name="tj_bg">#0C2C38</item>
+        <item name="tj_bg_deep">#061A22</item>
+        <item name="tj_panel">#12363F</item>
+        <item name="tj_panel_light">#1B4B58</item>
+        <item name="tj_divider">#357686</item>
+        <item name="tj_pink">#7FDCEE</item>
+        <item name="tj_pink_dark">#2E93AB</item>
+        <item name="tj_cyan">#D0F5FD</item>
+        <item name="tj_gold">#D0F5FD</item>
+        <item name="tj_gold_deep">#74BFD0</item>
+        <item name="tj_orange">#A6E9F5</item>
+        <item name="tj_blue">#2E8AA3</item>
+        <item name="glass_card">#D90A2A36</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#CFE6EC</item>
+        <item name="tj_text_hint">#9FC0C9</item>
+        <item name="nav_selected">#407FE3F5</item>
+        <item name="gold_soft">#4D7FE3F5</item>
+        <item name="tile_bg">#17424F</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#0A2732</item>
+        <item name="bg_center">#17505F</item>
+        <item name="bg_end">#2C6E7E</item>
+        <item name="on_accent">#05212B</item>
+        <item name="nav_bg">#E60A2A35</item>
+        <item name="glass_solid">#EB0D303C</item>
+        <item name="tj_red">#B9485A</item>
+        <item name="tj_green">#8FE0C4</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+
+    <!-- 벽난로 산장 — 통나무 산장의 짙은 갈색 바탕, 장작불빛 주황 단추 -->
+    <style name="Season.Hearth" parent="">
+        <item name="tj_bg">#2C1910</item>
+        <item name="tj_bg_deep">#180C06</item>
+        <item name="tj_panel">#3A2216</item>
+        <item name="tj_panel_light">#553322</item>
+        <item name="tj_divider">#8A5F42</item>
+        <item name="tj_pink">#C4561A</item>
+        <item name="tj_pink_dark">#7A3210</item>
+        <item name="tj_cyan">#FFD08A</item>
+        <item name="tj_gold">#FFD08A</item>
+        <item name="tj_gold_deep">#C98F45</item>
+        <item name="tj_orange">#FFB98A</item>
+        <item name="tj_blue">#7A4A2A</item>
+        <item name="glass_card">#D92A170E</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#EADBCB</item>
+        <item name="tj_text_hint">#C6AE99</item>
+        <item name="nav_selected">#40FFB65A</item>
+        <item name="gold_soft">#4DFFB65A</item>
+        <item name="tile_bg">#4A2C1B</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#24130A</item>
+        <item name="bg_center">#4A2814</item>
+        <item name="bg_end">#6B3A1C</item>
+        <item name="on_accent">#FFFFFF</item>
+        <item name="nav_bg">#E62A160C</item>
+        <item name="glass_solid">#EB331D12</item>
+        <item name="tj_red">#C0392B</item>
+        <item name="tj_green">#B5D68A</item>
         <item name="tile_danger">#FFB9B3</item>
     </style>
 </resources>
