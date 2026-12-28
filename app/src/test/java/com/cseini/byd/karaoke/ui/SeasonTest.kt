@@ -29,7 +29,7 @@ class SeasonTest {
         assertEquals(Season.HEARTH, Season.pick("hearth", MonthDay.of(7, 1)))
     }
 
-    @Test fun 없어진_테마를_골라_뒀으면_자동으로_돌아간다() {
-        assertEquals(Season.WINTER, Season.pick("옛테마", MonthDay.of(1, 10)))
+    @Test fun 없어진_테마를_골라_뒀으면_기본으로_돌아간다() {
+        assertEquals(Season.BASIC, Season.pick("옛테마", MonthDay.of(1, 10)))
     }
 }

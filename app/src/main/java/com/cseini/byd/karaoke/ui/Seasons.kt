@@ -40,7 +40,7 @@ class Decor(
 private val NO_LIGHTS = FloatArray(0)
 
 /**
- * 계절·특별한 날 테마. '계절 자동'이면 오늘 날짜가 기간에 든 첫 테마를 쓴다(앞에 있을수록 우선).
+ * 계절·특별한 날 테마. 사용자가 '계절 자동'을 골랐으면 오늘 날짜가 기간에 든 첫 테마를 쓴다(앞에 있을수록 우선).
  * 기간이 없는 테마는 설정에서 직접 고를 때만 쓴다.
  * 새 테마 = 테마 보관함(link-themes)에서 색 묶음·그림을 내보내고 + 여기 한 줄(+ 꾸미고 싶으면 Decor).
  */
@@ -122,7 +122,7 @@ enum class Season(
         private val KOREA = ZoneId.of("Asia/Seoul")
 
         fun pick(choice: String, today: MonthDay): Season =
-            entries.firstOrNull { it.id == choice } ?: entries.firstOrNull { it.covers(today) } ?: BASIC
+            entries.firstOrNull { if (choice == AUTO) it.covers(today) else it.id == choice } ?: BASIC
 
         fun current(c: Context): Season = pick(SettingsStore(c).season, MonthDay.from(LocalDate.now(KOREA)))
     }
