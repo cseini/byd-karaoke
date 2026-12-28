@@ -85,8 +85,8 @@ enum class Season(
         "frozen", "꽁꽁 얼음", "🧊", R.style.Season_Frozen, null, null,
         Decor(
             Scene(
-                Photo(R.drawable.season_frozen_bg_wide, 0.5f, SeasonLights.FROZEN_WIDE),
-                Photo(R.drawable.season_frozen_bg_tall, 0.5f, SeasonLights.FROZEN_TALL),
+                Photo(R.drawable.season_frozen_bg_wide, 1f, SeasonLights.FROZEN_WIDE),
+                Photo(R.drawable.season_frozen_bg_tall, 1f, SeasonLights.FROZEN_TALL),
             ),
             GarlandFrame(R.drawable.season_frozen_frame, SeasonLights.FRAME_FROZEN),
             TubeFrame(25, 0xFF8FE6F7.toInt(), 0xFFF4FDFF.toInt()),
