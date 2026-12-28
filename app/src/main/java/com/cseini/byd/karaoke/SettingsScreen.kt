@@ -980,6 +980,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
                 return@launch
             }
             updateStatus.text = "새 버전 v${release.version}"
+            if (com.cseini.byd.karaoke.update.RelayUpdates.open(activity)) return@launch
             if (com.cseini.byd.karaoke.update.UpdateFlow.wifiBlocked(activity)) {
                 com.cseini.byd.karaoke.update.UpdateFlow.start(activity, release)
                 return@launch

@@ -23,6 +23,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.cseini.byd.karaoke.share.qrBitmap
+import com.cseini.byd.karaoke.update.RelayUpdates
 import com.cseini.byd.karaoke.update.UpdateFlow
 import com.cseini.byd.karaoke.update.UpdateManager
 import kotlinx.coroutines.launch
@@ -370,7 +371,7 @@ object CafeGate {
             val release = try { UpdateManager.checkForUpdate() } finally { updateChecking = false }
             if (act.isFinishing || act.isDestroyed) return@launch
             if (release == null) Toast.makeText(act, "새 버전이 없어요(현재 v${BuildConfig.VERSION_NAME})", Toast.LENGTH_LONG).show()
-            else UpdateFlow.start(act, release, allowOnce = true)
+            else if (!RelayUpdates.open(act)) UpdateFlow.start(act, release, allowOnce = true)
         }
     }
 

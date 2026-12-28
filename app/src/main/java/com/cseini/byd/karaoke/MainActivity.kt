@@ -821,6 +821,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
             val urgent = UpdateManager.isBelow(min?.minVersion)
             // 이미 이 버전을 안내했으면(설치가 안 붙는 유닛 등) 매 실행마다 다시 띄우지 않는다. 긴급이면 항상.
             if (!urgent && release.version == settings.lastPromptedUpdate) return@launch
+            if (!urgent && com.cseini.byd.karaoke.update.RelayUpdates.handlesPrompt(this@MainActivity)) return@launch
             // '와이파이에서만 업데이트'인데 아직 와이파이가 아니면 알리지 않는다 — 핫스팟이 늦게 붙는 경우를 위해 잠시 기다려 보고, 안 붙으면 다음 실행 때.
             if (!urgent) for (d in longArrayOf(4_000L, 8_000L, 15_000L)) {
                 if (!com.cseini.byd.karaoke.update.UpdateFlow.wifiBlocked(this@MainActivity)) break
@@ -860,8 +861,9 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
                     else "유튜브 재생 방식이 바뀐 것 같아요. 잠시 후 자동으로 고쳐진 버전이 올라옵니다.",
                 )
                 .apply {
-                    if (release != null) setPositiveButton("업데이트") { _, _ -> startOtaDownload(release) }
-                        .setNegativeButton("닫기", null)
+                    if (release != null) setPositiveButton("업데이트") { _, _ ->
+                        lifecycleScope.launch { if (!com.cseini.byd.karaoke.update.RelayUpdates.open(this@MainActivity)) startOtaDownload(release) }
+                    }.setNegativeButton("닫기", null)
                     else setPositiveButton("확인", null)
                 }
                 .show()
