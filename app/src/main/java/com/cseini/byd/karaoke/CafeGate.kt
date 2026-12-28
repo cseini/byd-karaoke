@@ -227,7 +227,7 @@ object CafeGate {
         return f.format(ms)
     }
 
-    private const val GRADE_NOTE = "카페 등급은 매일 오전 5시 기준으로 확인해요. 그 시각에 연구원 등급 미만이었다면 다음 날 오전 5시 이후에 인증할 수 있어요."
+    private const val GRADE_NOTE = "카페 등급은 몇 시간마다 확인해요. 등급이 오른 뒤에는 시간을 두고 새 코드로 다시 인증해 주세요."
 
     private val HOW_TO = "인증 방법\n" +
         "1. '지금 인증하기'를 누르면 인증 코드가 나와요\n" +
