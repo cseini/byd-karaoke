@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  계절·특별한 날 테마의 색 묶음. 직접 고치지 말 것 — 테마 보관함(link-themes)의 tools/export_android.py 가 만든다.
-  이름·기간·꾸밈(풍경·테두리·장식) 배치는 ui/Seasons.kt 에 있다.
--->
+<!-- 테마의 색 묶음. 직접 고치지 말 것 — 테마 보관함(link-themes)의 tools/export_android.py 가 만든다. -->
 <resources>
     <!-- 크리스마스 — 푸른 겨울밤 바탕, 빨간 메뉴와 단추, 금빛 글자 -->
     <style name="Season.Christmas" parent="">
@@ -137,6 +134,142 @@
         <item name="glass_solid">#EB331D12</item>
         <item name="tj_red">#C0392B</item>
         <item name="tj_green">#B5D68A</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+
+    <!-- 벚꽃 분홍 — 짙은 자줏빛 바탕, 벚꽃 분홍 단추 -->
+    <style name="Season.Blossom" parent="">
+        <item name="tj_bg">#331A2B</item>
+        <item name="tj_bg_deep">#1E0D18</item>
+        <item name="tj_panel">#44243A</item>
+        <item name="tj_panel_light">#5E3450</item>
+        <item name="tj_divider">#8F5C7C</item>
+        <item name="tj_pink">#F7A8C4</item>
+        <item name="tj_pink_dark">#C25C86</item>
+        <item name="tj_cyan">#FFD9E6</item>
+        <item name="tj_gold">#FFD9E6</item>
+        <item name="tj_gold_deep">#D98FAF</item>
+        <item name="tj_orange">#FFCBB8</item>
+        <item name="tj_blue">#8A4A9C</item>
+        <item name="glass_card">#D930182A</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#EEDDE6</item>
+        <item name="tj_text_hint">#C9AFBE</item>
+        <item name="nav_selected">#40FFC2D8</item>
+        <item name="gold_soft">#4DFFC2D8</item>
+        <item name="tile_bg">#55304A</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#2C1626</item>
+        <item name="bg_center">#5A2E4C</item>
+        <item name="bg_end">#8A4A6C</item>
+        <item name="on_accent">#3A1026</item>
+        <item name="nav_bg">#E6331A2B</item>
+        <item name="glass_solid">#EB3D2034</item>
+        <item name="tj_red">#C2385A</item>
+        <item name="tj_green">#A8E0B4</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+
+    <!-- 여름 바다 — 깊은 바다색 바탕, 산호빛 단추 -->
+    <style name="Season.Ocean" parent="">
+        <item name="tj_bg">#0A3049</item>
+        <item name="tj_bg_deep">#041C2C</item>
+        <item name="tj_panel">#0F4260</item>
+        <item name="tj_panel_light">#165A7F</item>
+        <item name="tj_divider">#3A86AC</item>
+        <item name="tj_pink">#FF8A6B</item>
+        <item name="tj_pink_dark">#C9553A</item>
+        <item name="tj_cyan">#BDF0FA</item>
+        <item name="tj_gold">#BDF0FA</item>
+        <item name="tj_gold_deep">#5FB8CC</item>
+        <item name="tj_orange">#FFC3A8</item>
+        <item name="tj_blue">#1F82AD</item>
+        <item name="glass_card">#D908304A</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#D2E6F0</item>
+        <item name="tj_text_hint">#A2C2D2</item>
+        <item name="nav_selected">#4058D0E8</item>
+        <item name="gold_soft">#4D58D0E8</item>
+        <item name="tile_bg">#124E70</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#072B42</item>
+        <item name="bg_center">#0E5578</item>
+        <item name="bg_end">#2E86A8</item>
+        <item name="on_accent">#3A1008</item>
+        <item name="nav_bg">#E6082F47</item>
+        <item name="glass_solid">#EB0B3753</item>
+        <item name="tj_red">#C2402E</item>
+        <item name="tj_green">#8FE8C0</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+
+    <!-- 가을 단풍 — 짙은 밤색 바탕, 단풍빛 단추, 은행잎 노랑 -->
+    <style name="Season.Autumn" parent="">
+        <item name="tj_bg">#2E1B0E</item>
+        <item name="tj_bg_deep">#190E06</item>
+        <item name="tj_panel">#3E2512</item>
+        <item name="tj_panel_light">#593718</item>
+        <item name="tj_divider">#8F6438</item>
+        <item name="tj_pink">#C4471E</item>
+        <item name="tj_pink_dark">#7C2712</item>
+        <item name="tj_cyan">#FFDD85</item>
+        <item name="tj_gold">#FFDD85</item>
+        <item name="tj_gold_deep">#CFA03E</item>
+        <item name="tj_orange">#FFB88A</item>
+        <item name="tj_blue">#6F6A24</item>
+        <item name="glass_card">#D92C190D</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#ECDFCB</item>
+        <item name="tj_text_hint">#C8B395</item>
+        <item name="nav_selected">#40FFC94D</item>
+        <item name="gold_soft">#4DFFC94D</item>
+        <item name="tile_bg">#4F3018</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#261509</item>
+        <item name="bg_center">#54300F</item>
+        <item name="bg_end">#7A4414</item>
+        <item name="on_accent">#FFFFFF</item>
+        <item name="nav_bg">#E62C190C</item>
+        <item name="glass_solid">#EB351F10</item>
+        <item name="tj_red">#B8322A</item>
+        <item name="tj_green">#C4D982</item>
+        <item name="tile_danger">#FFB9B3</item>
+    </style>
+
+    <!-- 할로윈 보라 — 짙은 보라 밤 바탕, 호박빛 주황 단추 -->
+    <style name="Season.Halloween" parent="">
+        <item name="tj_bg">#20133A</item>
+        <item name="tj_bg_deep">#110921</item>
+        <item name="tj_panel">#2C1D48</item>
+        <item name="tj_panel_light">#3E2A66</item>
+        <item name="tj_divider">#6B52A0</item>
+        <item name="tj_pink">#FF9A3D</item>
+        <item name="tj_pink_dark">#C2660F</item>
+        <item name="tj_cyan">#FFC98A</item>
+        <item name="tj_gold">#FFC98A</item>
+        <item name="tj_gold_deep">#D08A3A</item>
+        <item name="tj_orange">#FFC49A</item>
+        <item name="tj_blue">#6A48C0</item>
+        <item name="glass_card">#D91D1134</item>
+        <item name="glass_stroke">#40FFFFFF</item>
+        <item name="tj_text_primary">#FFFFFF</item>
+        <item name="tj_text_secondary">#E0D6EF</item>
+        <item name="tj_text_hint">#B5A6CE</item>
+        <item name="nav_selected">#40B98CFF</item>
+        <item name="gold_soft">#4DB98CFF</item>
+        <item name="tile_bg">#3A2860</item>
+        <item name="tile_stroke">#33FFFFFF</item>
+        <item name="bg_start">#180E2C</item>
+        <item name="bg_center">#33205A</item>
+        <item name="bg_end">#5A3488</item>
+        <item name="on_accent">#2B1200</item>
+        <item name="nav_bg">#E61F1236</item>
+        <item name="glass_solid">#EB261744</item>
+        <item name="tj_red">#B8324A</item>
+        <item name="tj_green">#A6E08A</item>
         <item name="tile_danger">#FFB9B3</item>
     </style>
 </resources>

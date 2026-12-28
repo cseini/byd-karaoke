@@ -620,14 +620,14 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         findViewById<RecyclerView>(R.id.history).adapter = historyAdapter
         rankingEmpty = findViewById(R.id.ranking_empty)
         season.decor?.let { decor ->
-            for (id in intArrayOf(R.id.history_title, R.id.ranking_title)) findViewById<TextView>(id).apply {
-                val icon = getDrawable(decor.titleIcon)!!
+            intArrayOf(R.id.history_title, R.id.ranking_title).forEachIndexed { i, id -> findViewById<TextView>(id).apply {
+                val icon = android.graphics.drawable.BitmapDrawable(resources, com.cseini.byd.karaoke.ui.Art.get(context, decor.titles[i % decor.titles.size]))
                 val side = (24 * resources.displayMetrics.density).toInt()
                 icon.setBounds(0, 0, side * icon.intrinsicWidth / icon.intrinsicHeight, side)
                 setCompoundDrawablesRelative(icon, null, null, null)
                 compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
                 setShadowLayer(8f, 0f, 1f, 0xCC000000.toInt())
-            }
+            } }
             for (id in intArrayOf(R.id.status, R.id.history_empty, R.id.ranking_empty)) findViewById<TextView>(id).apply {
                 setTextColor(themeColor(R.attr.tj_text_primary))
                 setShadowLayer(8f, 0f, 1f, 0xCC000000.toInt())
@@ -891,6 +891,7 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         if (com.cseini.byd.karaoke.ui.Season.current(this) != season && embeddedPlayer?.isShowing != true && !isScreenShowing &&
             voiceOverlay.visibility != View.VISIBLE && autoplayOverlay.visibility != View.VISIBLE
         ) { recreate(); return }
+        com.cseini.byd.karaoke.ui.Season.refresh(this)
         CafeGate.onResume(this)
         // 설치 권한을 켜고 설정에서 돌아온 경우, 미뤄둔 업데이트 설치를 자동 재개
         UpdateManager.retryPendingInstall(this)

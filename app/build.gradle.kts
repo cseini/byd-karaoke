@@ -160,4 +160,5 @@ dependencies {
 
     // 단위 테스트 (순수 Kotlin DSP·채점 검증 — 차 없이 실행)
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")   // 안드로이드의 org.json 은 PC 시험에서 비어 있다
 }

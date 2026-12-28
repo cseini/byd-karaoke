@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "format": 1,
+ "themes": [
+  {
+   "id": "christmas",
+   "name": "크리스마스",
+   "icon": "🎄",
+   "palette": "christmas",
+   "from": "12-01",
+   "to": "12-31",
+   "builtin": true
+  },
+  {
+   "id": "winter",
+   "name": "겨울",
+   "icon": "❄️",
+   "palette": "winter",
+   "from": "01-01",
+   "to": "02-29",
+   "builtin": true
+  },
+  {
+   "id": "frozen",
+   "name": "꽁꽁 얼음",
+   "icon": "🧊",
+   "palette": "frozen",
+   "from": null,
+   "to": null,
+   "builtin": true
+  },
+  {
+   "id": "hearth",
+   "name": "벽난로 산장",
+   "icon": "🔥",
+   "palette": "hearth",
+   "from": null,
+   "to": null,
+   "builtin": true
+  }
+ ],
+ "hidden": []
+}

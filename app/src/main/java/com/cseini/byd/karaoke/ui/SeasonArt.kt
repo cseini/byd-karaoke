@@ -8,7 +8,6 @@ package com.cseini.byd.karaoke.ui
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.ColorFilter
@@ -22,7 +21,6 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
-import com.cseini.byd.karaoke.R
 import kotlin.math.sin
 
 /** 화면 전체의 반짝임 박자 — [NavShell] 이 보이는 동안만 올린다. */
@@ -47,9 +45,9 @@ object Twinkle {
 
 /** 그림 파일은 한 번만 풀어 둔다(화면·카드가 같은 그림을 함께 쓴다). */
 internal object Art {
-    private val cache = HashMap<Int, Bitmap>()
+    private val cache = HashMap<Pic, Bitmap>()
 
-    fun get(c: Context, id: Int): Bitmap = cache.getOrPut(id) { BitmapFactory.decodeResource(c.resources, id) }
+    fun get(c: Context, pic: Pic): Bitmap = cache.getOrPut(pic) { pic.load(c) }
 
     private val halo: Bitmap by lazy {
         val n = 64
@@ -75,12 +73,12 @@ internal object Art {
 
 /**
  * 배경 풍경 사진 한 장. focus 는 창 비율이 달라 옆을 잘라야 할 때 남길 가로 자리(0=왼쪽, 1=오른쪽).
- * lights 는 [SeasonLights], sprites 는 위에 띄우는 그림.
+ * lights 는 전구 자리(가로 비율, 세로 비율, 색) 묶음, sprites 는 풍경 위에 얹는 그림.
  */
-class Photo(val id: Int, val focus: Float, val lights: FloatArray, val sprites: List<Sprite> = emptyList())
+class Photo(val pic: Pic, val focus: Float, val lights: FloatArray, val sprites: List<Sprite>)
 
-/** 풍경에 띄우는 그림. x·y 는 그림 가운데 자리(창 비율), width 는 창 너비에 대한 비율. */
-class Sprite(val id: Int, val x: Float, val y: Float, val width: Float)
+/** 풍경에 얹는 그림. x·y 는 창 비율, width 는 창 너비에 대한 비율. stand 면 y 가 발밑이고 그림자를 깐다, 아니면 y 는 가운데(하늘에 띄움). */
+class Sprite(val pic: Pic, val x: Float, val y: Float, val width: Float, val stand: Boolean)
 
 /** 메뉴·목록 뒤에 깔리는 배경 — 가로·세로 창에 맞는 사진 + 띄우는 그림 + 반짝이는 전구. */
 class Scene(private val wide: Photo, private val tall: Photo) {
@@ -90,11 +88,11 @@ class Scene(private val wide: Photo, private val tall: Photo) {
     private var baked: Baked? = null
 
     /** 풀어 둔 원본 — 런처에서 칸 크기를 끌어 바꾸는 동안 매번 다시 풀지 않게 잠시 들고 있는다(메모리가 모자라면 버려진다). */
-    private var source: Pair<Int, java.lang.ref.SoftReference<Bitmap>>? = null
+    private var source: Pair<Pic, java.lang.ref.SoftReference<Bitmap>>? = null
 
-    private fun open(c: Context, id: Int): Bitmap =
-        source?.takeIf { it.first == id }?.second?.get()
-            ?: BitmapFactory.decodeResource(c.resources, id).also { source = id to java.lang.ref.SoftReference(it) }
+    private fun open(c: Context, pic: Pic): Bitmap =
+        source?.takeIf { it.first == pic }?.second?.get()
+            ?: pic.load(c).also { source = pic to java.lang.ref.SoftReference(it) }
 
     /** 같은 크기의 화면(홈·설정·녹음함)이 그려 둔 그림 한 장을 같이 쓴다. */
     fun draw(c: Context, canvas: Canvas, w: Int, h: Int) {
@@ -106,7 +104,7 @@ class Scene(private val wide: Photo, private val tall: Photo) {
 
     private fun bake(c: Context, w: Int, h: Int): Baked {
         val photo = if (h > w) tall else wide
-        val src = open(c, photo.id)
+        val src = open(c, photo.pic)
         // 창을 꽉 채우되 땅(아래)은 항상 보이게 하고 하늘과 옆을 자른다.
         val k = maxOf(w.toFloat() / src.width, h.toFloat() / src.height)
         val dx = (w - src.width * k) * photo.focus
@@ -116,16 +114,28 @@ class Scene(private val wide: Photo, private val tall: Photo) {
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
         canvas.drawBitmap(src, Matrix().apply { setScale(k, k); postTranslate(dx, dy) }, paint)
         for (s in photo.sprites) {
-            val art = Art.get(c, s.id)
+            val art = Art.get(c, s.pic)
             val sw = s.width * w
             val sh = sw * art.height / art.width
-            canvas.drawBitmap(art, null, RectF(s.x * w - sw / 2, s.y * h - sh / 2, s.x * w + sw / 2, s.y * h + sh / 2), paint)
+            val top = if (s.stand) s.y * h - sh else s.y * h - sh / 2
+            if (s.stand) shadow(canvas, s.x * w, s.y * h - sw * 0.03f, sw * 0.6f)
+            canvas.drawBitmap(art, null, RectF(s.x * w - sw / 2, top, s.x * w + sw / 2, top + sh), paint)
         }
         val lights = photo.lights.copyOf()
         for (i in lights.indices step 3) { lights[i] = lights[i] * src.width * k + dx; lights[i + 1] = lights[i + 1] * src.height * k + dy }
         val radius = src.width * k * if (photo === tall) 0.02f else 0.0105f
         return Baked(out, lights, radius)
     }
+}
+
+/** 바닥에 놓인 것 밑의 옅은 그림자. */
+private fun shadow(canvas: Canvas, x: Float, y: Float, r: Float) {
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    p.shader = RadialGradient(0f, 0f, r, 0x80000000.toInt(), 0, Shader.TileMode.CLAMP)
+    canvas.save()
+    canvas.translate(x, y); canvas.scale(1f, 0.16f)
+    canvas.drawCircle(0f, 0f, r, p)
+    canvas.restore()
 }
 
 /** 테두리 장식 — 뷰의 foreground 로 얹는다. index 는 몇 번째 카드인지(반짝이는 박자를 어긋나게). */
@@ -151,7 +161,7 @@ interface CardFrame {
 }
 
 /** 전구를 감은 전나무 가지 테두리(16:9 카드). */
-class GarlandFrame(private val art: Int, private val lights: FloatArray) : CardFrame {
+class GarlandFrame(private val art: Pic, private val lights: FloatArray) : CardFrame {
     override val twinkles get() = true
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val box = RectF()
@@ -181,7 +191,7 @@ class TubeFrame(private val radiusDp: Int, private val first: Int, private val s
 }
 
 /** 가지 장식 한 줄을 되풀이해 이어 그린다(메뉴 가장자리). */
-class GarlandStrip(private val art: Int) {
+class GarlandStrip(private val art: Pic) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
 
     fun draw(c: Context, canvas: Canvas, length: Float, thick: Float) {

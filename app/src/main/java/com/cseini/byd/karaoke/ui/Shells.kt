@@ -108,6 +108,26 @@ class NavShell @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     }
 }
 
+/** 카드 오른쪽 위 구석에 테마 장식을 매단다(그림만, 누를 수 없음). */
+fun View.hangCorner(pic: Pic) {
+    val art = Art.get(context, pic)
+    val d = object : android.graphics.drawable.Drawable() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { color = 0xFFD9B45A.toInt(); strokeWidth = resources.displayMetrics.density }
+        override fun draw(canvas: Canvas) {
+            val h = dp(36).toFloat(); val w = h * art.width / art.height
+            val x = width - dp(34) - w; val top = dp(8).toFloat()
+            canvas.drawLine(x + w / 2, 0f, x + w / 2, top + dp(2), paint)
+            canvas.drawBitmap(art, null, RectF(x, top, x + w, top + h), paint)
+        }
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(filter: android.graphics.ColorFilter?) = Unit
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+    overlay.add(d)
+    addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ -> d.setBounds(0, 0, r - l, b - t) }
+}
+
 /** 홈·검색·녹음함·설정 메뉴. 놓이는 방향은 [NavShell] 이 정한다. */
 class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : LinearLayout(c, a) {
     private var stacked: Boolean? = null
@@ -134,7 +154,7 @@ class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) 
         }
     }
 
-    /** 테마 장식 — 본문과 맞닿은 가장자리에 가지를 두르고, 왼쪽 메뉴면 위 빈자리에 방울을 매단다. */
+    /** 테마 장식 — 본문과 맞닿은 가장자리에 가지를 두르고, 왼쪽 메뉴면 위 빈자리에 방울을 매달고 아래 빈자리에 장식을 놓는다. */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val d = decor ?: return
@@ -144,11 +164,22 @@ class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) 
         canvas.translate(width.toFloat(), 0f); canvas.rotate(90f)
         d.strip.draw(context, canvas, height.toFloat(), thick)
         canvas.restore()
+        d.corner?.let { pic ->
+            // 메뉴 아래 빈자리가 넉넉할 때만 놓는다.
+            val space = height - (children.lastOrNull { it.visibility != GONE }?.bottom ?: 0) - dp(20)
+            val art = Art.get(context, pic)
+            val h = minOf(space, dp(96), (width - dp(STRIP + 12)) * art.height / art.width)
+            if (space >= dp(40)) {
+                val w = h.toFloat() * art.width / art.height
+                val cx = (width - dp(STRIP)) / 2f
+                canvas.drawBitmap(art, null, RectF(cx - w / 2, (height - dp(8) - h).toFloat(), cx + w / 2, (height - dp(8)).toFloat()), cord)
+            }
+        }
         val room = if (childCount > 0) getChildAt(0).top else 0
         if (d.hanging.isEmpty() || room < dp(96)) return
         val area = width - dp(18)
-        d.hanging.forEachIndexed { i, id ->
-            val art = Art.get(context, id)
+        d.hanging.forEachIndexed { i, pic ->
+            val art = Art.get(context, pic)
             val w = dp(20).toFloat(); val h = w * art.height / art.width
             val cx = dp(2) + area * (2 * i + 1) / (2f * d.hanging.size)
             val bottom = (room - dp(10)).coerceAtMost(dp(130)) * floatArrayOf(0.66f, 1f, 0.8f)[i % 3]

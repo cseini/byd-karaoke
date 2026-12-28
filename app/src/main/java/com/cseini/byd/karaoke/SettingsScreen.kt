@@ -6,7 +6,9 @@
 
 package com.cseini.byd.karaoke
 
-import com.cseini.byd.karaoke.ui.Season
+import androidx.core.view.children
+import com.cseini.byd.karaoke.ui.hangCorner
+import com.cseini.byd.karaoke.ui.pickSeason
 import com.cseini.byd.karaoke.ui.themeColor
 import android.view.View
 import android.widget.Button
@@ -102,6 +104,9 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
     private var savedSignature = ""
 
     init {
+        com.cseini.byd.karaoke.ui.Season.current(activity).decor?.hanging?.firstOrNull()?.let { pic ->
+            for (card in root.findViewById<android.view.ViewGroup>(R.id.settings_sections).children) card.hangCorner(pic)
+        }
         // 음성 검색 엔진 — Groq(server) / Gemini(키) / Gboard(키보드 음성=googleSttPreferred).
         sttEngineGroup.check(
             when {
@@ -373,12 +378,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
 
     /** 화면 테마 고르기 — 고르면 바로 적용된다. 화면을 새로 만들기 때문에 저장 안 한 변경이 있으면 먼저 묻는다. */
     private fun pickTheme() {
-        val choices = listOf(Triple(Season.AUTO, "계절 자동", "🗓")) + Season.entries.map { Triple(it.id, it.label, it.icon) }
-        tileMenu(activity, "화면 테마", choices.map { (id, label, icon) ->
-            Tile(icon, label, if (id == settings.season) "사용 중" else "") {
-                if (id != settings.season) requestClose { settings.season = id; host.onThemeChanged() }
-            }
-        }, "닫기")
+        pickSeason(activity, settings.season) { id -> requestClose { settings.season = id; host.onThemeChanged() } }
     }
 
     private fun updateGainLabels() {
