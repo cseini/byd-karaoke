@@ -222,6 +222,7 @@ private fun showInquiry(act: ComponentActivity, secret: String, onClosed: () -> 
     val dialog = builder.setView(scroll).setPositiveButton("닫기", null).create()
     dialog.setOnDismissListener { onClosed() }
     dialog.show()
+    scroll.post { talk.getChildAt(talk.childCount - 1)?.let { scroll.scrollTo(0, it.top) } }
     act.lifecycleScope.launch {
         try {
             withContext(Dispatchers.IO) { Inquiries.markRead(act.applicationContext, secret) }
