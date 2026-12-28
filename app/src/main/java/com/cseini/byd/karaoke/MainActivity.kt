@@ -893,6 +893,9 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
         ) { recreate(); return }
         com.cseini.byd.karaoke.ui.Season.refresh(this)
         CafeGate.onResume(this)
+        InquiryNotice.check(this) {
+            embeddedPlayer?.isShowing == true || voiceOverlay.visibility == View.VISIBLE || autoplayOverlay.visibility == View.VISIBLE
+        }
         // 설치 권한을 켜고 설정에서 돌아온 경우, 미뤄둔 업데이트 설치를 자동 재개
         UpdateManager.retryPendingInstall(this)
         refreshHistory()

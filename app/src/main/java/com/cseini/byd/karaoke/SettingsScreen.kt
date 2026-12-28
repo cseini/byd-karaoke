@@ -250,6 +250,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
             checkUpdate()
         }
         root.findViewById<Button>(R.id.btn_feedback).setOnClickListener { showFeedbackDialog() }
+        refreshFeedbackBtn()
         refreshCafeAuthBtn()
         recoverCafeAuth()
         cafeAuthBtn.setOnClickListener { onCafeAuthButton() }
@@ -916,12 +917,20 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
      * 의견 보내기 — BYD 공통 피드백 시스템(/feedback)으로 보낸다. 예전 '로그 전송'(사용자 메시지 없이
      * 로그만 보내던 것)을 대체 — 카테고리·내용을 받고, 진단 로그는 체크박스로 함께 보낸다.
      */
+    private fun refreshFeedbackBtn() {
+        root.findViewById<Button>(R.id.btn_feedback).text = listOf("의견 보내기", unreadMark(activity)).filter { it.isNotEmpty() }.joinToString("\n")
+    }
+
     private fun showFeedbackDialog() {
         val view = android.view.LayoutInflater.from(activity).inflate(R.layout.dialog_feedback, null)
         val chips = view.findViewById<com.google.android.material.chip.ChipGroup>(R.id.fb_category)
         val message = view.findViewById<EditText>(R.id.fb_message)
         val withLog = view.findViewById<CheckBox>(R.id.fb_with_log)
         val status = view.findViewById<TextView>(R.id.fb_status)
+        val inquiries = view.findViewById<Button>(R.id.fb_inquiries)
+        fun mark() { inquiries.text = listOf("내 문의·답장", unreadMark(activity)).filter { it.isNotEmpty() }.joinToString("\n") }
+        mark()
+        inquiries.setOnClickListener { showInquiries(activity) { mark(); refreshFeedbackBtn() } }
         if (CafeAuthSync.canShareNick(activity)) {
             view.findViewById<View>(R.id.fb_nick_box).visibility = View.VISIBLE
             view.findViewById<CheckBox>(R.id.fb_nick).apply {
@@ -945,7 +954,7 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
                 status.text = "보내는 중…"
                 FeedbackSender.send(activity, category, text, withLog.isChecked, withNick = true) { ok ->
                     if (ok) {
-                        Toast.makeText(activity, "의견을 보냈습니다. 감사합니다!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, "보냈습니다. 답장이 오면 앱에서 알려 드려요", Toast.LENGTH_SHORT).show()
                         dialog.dismiss()
                     } else {
                         status.text = "전송 실패 — 네트워크를 확인하고 다시 시도해주세요"

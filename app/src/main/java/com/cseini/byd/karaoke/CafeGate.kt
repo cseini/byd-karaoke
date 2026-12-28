@@ -339,9 +339,11 @@ object CafeGate {
             .setTitle("의견 보내기")
             .setView(ScrollView(act).apply { addView(box) })
             .setPositiveButton("보내기", null)
+            .setNeutralButton(listOf("내 문의·답장", unreadMark(act)).filter { it.isNotEmpty() }.joinToString(" · "), null)
             .setNegativeButton("취소", null)
             .create()
         dlg.show()
+        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { showInquiries(act) }   // 인증 전이라 설정에 못 들어가도 답장을 볼 수 있게
         val send = dlg.getButton(AlertDialog.BUTTON_POSITIVE)
         send.setOnClickListener {
             val text = input.text.toString().trim()
@@ -351,10 +353,10 @@ object CafeGate {
             send.isEnabled = false
             status.text = "보내는 중…"
             val done = { ok: Boolean ->
-                if (ok) { Toast.makeText(act, "의견을 보냈어요. 감사합니다", Toast.LENGTH_SHORT).show(); dlg.dismiss() }
+                if (ok) { Toast.makeText(act, "보냈어요. 답장은 의견 보내기의 내 문의·답장에서 볼 수 있어요", Toast.LENGTH_SHORT).show(); dlg.dismiss() }
                 else { status.text = "전송 실패 — 네트워크를 확인하고 다시 시도해 주세요"; send.isEnabled = true }
             }
-            FeedbackSender.send(act, "인증", msg, true) { ok -> done(ok) }
+            FeedbackSender.send(act, "인증", msg, true, shown = text) { ok -> done(ok) }
         }
     }
 

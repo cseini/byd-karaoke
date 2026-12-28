@@ -20,8 +20,9 @@ import java.net.URL
 object FeedbackSender {
     private const val ENDPOINT = "https://byd.cseini.co.kr/feedback"
 
-    fun send(ctx: Context, category: String, message: String, attachLog: Boolean, withNick: Boolean = false, onDone: (Boolean) -> Unit) {
+    fun send(ctx: Context, category: String, message: String, attachLog: Boolean, withNick: Boolean = false, shown: String = message, onDone: (Boolean) -> Unit) {
         val app = ctx.applicationContext
+        val secret = Inquiries.newSecret()
         val body = JSONObject()
             .put("app", "karaoke")
             .put("uid", CafeNick.deviceTag(app))
@@ -30,6 +31,7 @@ object FeedbackSender {
             .put("appVer", BuildConfig.VERSION_NAME)
             .put("category", category)
             .put("message", message)
+            .put("thread_h", Inquiries.threadHash(secret))
         if (attachLog) body.put("applog", applog(app))
         if (withNick) CafeAuthSync.addNickConsent(app, body)
         val payload = body.toString()
@@ -45,8 +47,10 @@ object FeedbackSender {
                     readTimeout = 20_000
                 }
                 conn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
-                conn.inputStream.use { it.readBytes() }
-                conn.responseCode in 200..299
+                val res = conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+                if (conn.responseCode !in 200..299) return@runCatching false
+                Inquiries.recordSent(app, secret, category, shown, res)
+                true
             }.getOrDefault(false)
             handler.post { onDone(ok) }
         }.start()
