@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 fun pickSeason(activity: ComponentActivity, using: String, onPick: (String) -> Unit) {
     tileMenu(activity, "화면 테마", ThemeStore.choices(activity, using).map { t ->
         val e = t.entry
-        Tile(t.icon, t.label, if (t.id == using) "사용 중" else if (e != null) "받기 %.1fMB".format(e.size / 1048576f) else "") {
+        Tile(t.icon, t.label, if (t.id == using) "사용 중" else if (e != null) "받기 %.1fMB".format(e.size / 1048576f) else "", t.preview) {
             if (e != null) startDownload(activity, e) { onPick(t.id) } else if (t.id != using) onPick(t.id)
         }
     }, "닫기")

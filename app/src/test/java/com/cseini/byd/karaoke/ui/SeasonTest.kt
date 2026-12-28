@@ -39,19 +39,20 @@ class SeasonTest {
             assertEquals(e.id, m.getString("id"))
             assertTrue(m.getString("palette") in Season.PALETTES)
             val files = m.getJSONArray("files").strings()
-            for (n in files) assertTrue("${e.id}/$n", File(assets, "${e.id}/$n.webp").exists())
+            for (n in files + "preview") assertTrue("${e.id}/$n", File(assets, "${e.id}/$n.webp").exists())
             for (n in listOf("bg_wide", "frame", "strip", m.getString("corner")) + m.getJSONArray("hang").strings()) assertTrue("${e.id}/$n", n in files)
             for (shape in listOf("wide", "tall")) for (i in m.getJSONObject("items").getJSONArray(shape).objects()) assertTrue(i.getString("pic") in files)
         }
     }
 
-    private fun entry(more: String) = """{"id":"cherry","name":"봄","icon":"i","palette":"blossom","from":null,"to":null,"ver":3,"size":10,"sha256":"aa","url":"/themes/cherry-3.zip"$more}"""
+    private fun entry(more: String) = """{"id":"cherry","name":"봄","icon":"i","palette":"blossom","from":null,"to":null,"ver":3,"size":10,"sha256":"aa","url":"/themes/cherry-3.zip","preview":"/themes/cherry-3.webp"$more}"""
     private fun index(vararg t: String) = """{"ok":true,"format":1,"themes":[${t.joinToString()}],"hidden":["winter"]}"""
 
     @Test fun 서버_목록을_읽는다() {
         val (list, hidden) = ThemeEntry.list(index(entry("")))
         assertEquals("/themes/cherry-3.zip", list.single().url)
         assertEquals(setOf("winter"), hidden)
+        assertEquals("/themes/cherry-3.webp", list.single().preview)
     }
 
     @Test fun 모르는_색_묶음이나_이상한_주소는_받지_않는다() {

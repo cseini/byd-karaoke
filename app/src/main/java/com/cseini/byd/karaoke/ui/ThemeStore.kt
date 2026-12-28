@@ -21,11 +21,12 @@ import java.util.zip.ZipInputStream
 class ThemeEntry(
     val id: String, val name: String, val icon: String, val palette: String,
     val from: MonthDay?, val to: MonthDay?,
-    val ver: Int, val size: Int, val sha256: String, val url: String,
+    val ver: Int, val size: Int, val sha256: String, val url: String, val preview: String,
 ) {
     companion object {
         private val ID = Regex("[a-z][a-z0-9_]{1,30}")
         private val URL = Regex("/themes/[a-z0-9_-]+\\.zip")
+        private val PREVIEW = Regex("/themes/[a-z0-9_-]+\\.webp")
 
         /** 목록 파일 → (보여 줄 테마, 숨길 테마). 이 앱에 없는 색 묶음을 쓰는 테마는 건너뛴다. */
         fun list(json: String): Pair<List<ThemeEntry>, Set<String>> {
@@ -36,6 +37,7 @@ class ThemeEntry(
                 ThemeEntry(
                     it.getString("id"), it.getString("name"), it.getString("icon"), it.getString("palette"), day(it, "from"), day(it, "to"),
                     it.optInt("ver"), it.optInt("size"), it.optString("sha256"), it.optString("url").takeIf(URL::matches) ?: "",
+                    it.optString("preview").takeIf(PREVIEW::matches) ?: "",
                 )
             }
             return list to o.getJSONArray("hidden").strings().toSet()
@@ -103,13 +105,16 @@ object ThemeStore {
         return if (choice == Season.AUTO) today(list, day).firstNotNullOfOrNull { season(c, it.id) } ?: Season.BASIC else season(c, choice) ?: Season.BASIC
     }
 
-    /** 고르는 창의 한 칸. entry 가 있으면 먼저 내려받아야 한다. */
-    class Choice(val id: String, val label: String, val icon: String, val entry: ThemeEntry? = null)
+    /** 고르는 창의 한 칸. entry 가 있으면 먼저 내려받아야 한다. preview 는 작은 그림의 자리(없으면 null). */
+    class Choice(val id: String, val label: String, val icon: String, val entry: ThemeEntry? = null, val preview: String? = null)
+
+    private fun preview(e: ThemeEntry): String? =
+        if (isInside(e.id)) "file:///android_asset/themes/${e.id}/preview.webp" else e.preview.takeIf { it.isNotEmpty() }?.let { BASE + it }
 
     /** 계절 자동 + 목록 + 기본. 쓰고 있는 테마는 목록에서 빠졌어도 보인다. */
     fun choices(c: Context, using: String): List<Choice> {
         val (list, _) = ready(c)
-        val shown = list.map { Choice(it.id, it.name, it.icon, it.takeIf { e -> !isInside(e.id) && installed(c, e.id) == null }) }
+        val shown = list.map { Choice(it.id, it.name, it.icon, it.takeIf { e -> !isInside(e.id) && installed(c, e.id) == null }, preview(it)) }
         val extra = if (using == Season.AUTO || using == Season.BASIC.id || shown.any { it.id == using }) null else season(c, using)?.let { Choice(it.id, it.label, it.icon) }
         return listOf(Choice(Season.AUTO, "계절 자동", "🗓")) + shown + listOfNotNull(extra) + Choice(Season.BASIC.id, Season.BASIC.label, Season.BASIC.icon)
     }

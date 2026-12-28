@@ -8,17 +8,23 @@ package com.cseini.byd.karaoke
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import coil.load
 
-class Tile(val icon: String, val label: String, val sub: String = "", val onClick: () -> Unit)
+/** [picture] 가 있으면 아이콘 대신 그림(앱 안의 그림이나 인터넷 주소)을 보여준다. 그림을 못 읽으면 아이콘으로 돌아간다. */
+class Tile(val icon: String, val label: String, val sub: String = "", val picture: String? = null, val onClick: () -> Unit)
 
 /** 고를 동작을 큼직한 네모 단추로 보여준다 — 차 화면에서는 글자 줄 목록이 누르기 어렵다. */
 fun tileMenu(ctx: Context, title: CharSequence, tiles: List<Tile>, negative: String? = null, onCancel: (() -> Unit)? = null) {
@@ -70,7 +76,20 @@ fun tileMenu(ctx: Context, title: CharSequence, tiles: List<Tile>, negative: Str
                 setTextColor(ink or (alpha shl 24))
                 maxLines = 3
             }
-            if (tile.icon.isNotEmpty()) box.addView(line(tile.icon, 36f, 0xFF))
+            val icon = if (tile.icon.isNotEmpty()) line(tile.icon, 36f, 0xFF).also { box.addView(it) } else null
+            if (tile.picture != null) {
+                val w = size - dp(12)
+                val image = ImageView(themed).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    outlineProvider = object : ViewOutlineProvider() {
+                        override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, 10 * d)
+                    }
+                    clipToOutline = true
+                }
+                box.addView(image, 0, LinearLayout.LayoutParams(w, w * 9 / 16).apply { bottomMargin = dp(4) })
+                icon?.visibility = View.GONE
+                image.load(tile.picture) { listener(onError = { _, _ -> image.visibility = View.GONE; icon?.visibility = View.VISIBLE }) }
+            }
             box.addView(line(tile.label, if (tile.icon.isEmpty()) 20f else 15f, 0xFF))
             if (tile.sub.isNotEmpty()) box.addView(line(tile.sub, 11f, 0xB0))
             row.addView(box, LinearLayout.LayoutParams(size, size).apply { if (c > 0) marginStart = gap })
