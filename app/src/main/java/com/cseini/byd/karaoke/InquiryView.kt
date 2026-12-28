@@ -173,15 +173,28 @@ private fun showInquiry(act: ComponentActivity, secret: String, onClosed: () -> 
         gravity = Gravity.TOP or Gravity.START
         inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        setPadding(dp(16), dp(12), dp(16), dp(12))
     }
     val status = TextView(ctx).apply { textSize = 14f; setTextColor(ink or 0xB0000000.toInt()) }
-    val send = Button(ctx).apply { text = "이어서 보내기"; textSize = 16f; minHeight = dp(56) }
+    val send = Button(ctx).apply {
+        text = "이어서 보내기"
+        textSize = 17f
+        minHeight = dp(60)
+        stateListAnimator = null
+        setTextColor(ink or 0xFF000000.toInt())
+        val shape = GradientDrawable().apply {
+            cornerRadius = 16 * d
+            setColor(accent or 0x40000000)
+            setStroke(dp(1), accent or 0xFF000000.toInt())
+        }
+        background = RippleDrawable(ColorStateList.valueOf(ink or 0x40000000), shape, null)
+    }
     scroll.addView(LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(12), dp(20), dp(4))
         addView(talk)
         addView(input, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        addView(send, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
+        addView(send, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
         addView(status)
     })
     send.setOnClickListener {
