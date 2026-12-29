@@ -815,7 +815,14 @@ class MainActivity : AppCompatActivity(), ScreenHost, com.cseini.byd.karaoke.sha
      */
     private fun checkOtaUpdate() {
         lifecycleScope.launch {
-            val release = UpdateManager.checkForUpdate() ?: return@launch
+            // 시동 직후에는 인터넷이 늦게 붙어 첫 확인이 실패하기 쉽다 — 확인하지 못했을 때만 간격을 두고 다시 확인한다.
+            var checked: UpdateManager.Release? = null
+            for (d in longArrayOf(0L, 4_000L, 8_000L, 15_000L)) {
+                kotlinx.coroutines.delay(d)
+                val r = UpdateManager.check()
+                if (r.isSuccess) { checked = r.getOrNull(); break }
+            }
+            val release = checked ?: return@launch
             // 긴급(유튜브 재생 깨짐 등) 여부 확인 — 랜딩 min.json 기준
             val min = UpdateManager.fetchMinVersion()
             val urgent = UpdateManager.isBelow(min?.minVersion)

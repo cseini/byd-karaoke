@@ -67,7 +67,10 @@ object UpdateManager {
         !minVersion.isNullOrBlank() && isNewer(minVersion, BuildConfig.VERSION_NAME)
 
     /** 새 버전이 있으면 Release, 없거나 확인 실패면 null. */
-    suspend fun checkForUpdate(): Release? = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(): Release? = check().getOrNull()
+
+    /** 새 버전이 있으면 Release, 최신이면 null. 확인하지 못했으면(인터넷이 아직 안 붙음 등) 실패로 돌려준다. */
+    suspend fun check(): Result<Release?> = withContext(Dispatchers.IO) {
         runCatching {
             val conn = (URL(LATEST_URL).openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Accept", "application/vnd.github+json")
@@ -78,7 +81,7 @@ object UpdateManager {
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             val release = Gson().fromJson(body, Release::class.java)
             if (release.apkUrl != null && isNewer(release.version, BuildConfig.VERSION_NAME)) release else null
-        }.getOrNull()
+        }
     }
 
     // "0.10" vs "0.9" 같은 경우 때문에 문자열이 아니라 숫자 단위로 비교한다.
