@@ -321,6 +321,11 @@ class SettingsScreen(private val root: View, private val host: ScreenHost) {
             activity, "개인정보 안내",
             listOf(
                 Tile("📄", "안내\n다시 보기", "회원정보 수집·이용") { CafeConsent.showFullText(activity) },
+                Tile("📡", "서버로\n보내는 정보", "무엇을 왜 보내는지") {
+                    androidx.appcompat.app.AlertDialog.Builder(activity)
+                        .setTitle("서버로 보내는 정보").setMessage(ThirdPartyConsent.SENT_INFO.substringAfter("\n"))
+                        .setPositiveButton("닫기", null).show()
+                },
                 Tile("⛔", "동의 철회", "카페 인증 해제") { confirmWithdrawConsent() },
             ),
             "닫기",
