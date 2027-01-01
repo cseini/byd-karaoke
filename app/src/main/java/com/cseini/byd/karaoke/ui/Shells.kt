@@ -82,8 +82,9 @@ class NavShell @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         val innerH = height - paddingTop - paddingBottom
         stacked = WindowShape.stacked(context)
         val nav = getChildAt(0) as NavBarView
-        navSize = dp(nav.strip + if (stacked) 62 else if (WindowShape.width(context) < 900) 72 else 88)
-        nav.arrange(stacked)
+        val roomy = !stacked && WindowShape.width(context) >= 900
+        navSize = dp(nav.strip + if (stacked) 62 else if (roomy) 88 else 72)
+        nav.arrange(stacked, roomy)
         if (stacked) {
             nav.measure(exactly(innerW), exactly(navSize))
             getChildAt(1).measure(exactly(innerW), exactly(innerH - navSize))
@@ -131,6 +132,7 @@ fun View.hangCorner(pic: Pic) {
 /** 홈·검색·녹음함·설정 메뉴. 놓이는 방향은 [NavShell] 이 정한다. */
 class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : LinearLayout(c, a) {
     private var stacked: Boolean? = null
+    private var roomy = false
     private val decor = Season.current(c).decor
     val strip = if (decor != null) STRIP else 0
     private val cord = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { color = 0xFFD9B45A.toInt() }
@@ -141,9 +143,10 @@ class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) 
         setBackgroundColor(c.themeColor(R.attr.nav_bg))
     }
 
-    fun arrange(stacked: Boolean) {
-        if (this.stacked == stacked) return
+    fun arrange(stacked: Boolean, roomy: Boolean) {
+        if (this.stacked == stacked && this.roomy == roomy) return
         this.stacked = stacked
+        this.roomy = roomy
         orientation = if (stacked) HORIZONTAL else VERTICAL
         val side = if (stacked) 0 else dp(8)
         val edge = dp(strip)
@@ -151,6 +154,9 @@ class NavBarView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) 
         for (v in children) {
             v.layoutParams = if (stacked) LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
             else LayoutParams(LayoutParams.MATCH_PARENT, dp(76)).apply { topMargin = dp(3); bottomMargin = dp(3) }
+            v as MaterialButton
+            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (roomy) 16f else 13f)
+            v.iconSize = dp(if (roomy) 32 else 25)
         }
     }
 
